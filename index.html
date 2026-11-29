@@ -1080,10 +1080,12 @@ async function exportDataBackup(){
  try{
   await ensureTeacherSession();
   if(!cache.raw)throw new Error('Önce sistem verilerini yenileyin.');
-  const [parentLinks,comparisonGroups,studyPlans,values]=await Promise.all([
-   loadTable('parent_student'),loadTable('exam_comparison_groups'),
-   loadTable('teacher_study_plans'),loadTable('values_records')
+  const [parentResult,comparisonGroups,studyPlans,values]=await Promise.all([
+   supabaseClient.from('parent_student').select('*'),
+   loadTable('exam_comparison_groups'),loadTable('teacher_study_plans'),loadTable('values_records')
   ]);
+  if(parentResult.error)throw parentResult.error;
+  const parentLinks=parentResult.data||[];
   const backup={
    application:'Değirmenlikızık Proje',
    formatVersion:1,
