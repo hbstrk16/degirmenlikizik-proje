@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../supabase/migrations/202611300001_harden_can_access_student_role.sql', import.meta.url), 'utf8');
 const readme = readFileSync(new URL('../supabase/README.md', import.meta.url), 'utf8');
+const legacyPolicyMigration = readFileSync(new URL('../supabase/migrations/202611300002_restrict_legacy_values_records_to_teacher.sql', import.meta.url), 'utf8');
 
 const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
   .map((match) => match[1])
@@ -40,6 +41,8 @@ for (const name of ['saveStudentAccountLink', 'addParentAccountLink', 'removePar
 assert.match(migration, /current_user_role\(\) = 'student'/, 'Migration must check the student role');
 assert.match(migration, /current_user_role\(\) = 'parent'/, 'Migration must check the parent role');
 assert.match(readme, /has \*\*not\*\* been applied to the live database/i, 'Documentation must state that the migration is not live');
+assert.match(legacyPolicyMigration, /drop policy if exists "authorized read values_records"/i, 'Legacy values policy must be replaced');
+assert.match(legacyPolicyMigration, /using \(\(select private\.current_user_role\(\)\) = 'teacher'\)/i, 'Legacy values records must become teacher-readable only');
 assert.doesNotMatch(html, /service_role|sb_secret_/, 'Browser code must not contain a service-role or secret key');
 
 console.log('Safety checks passed: JavaScript syntax, read-only portals, parent scoping, etüt filter, net formula, teacher-only account linking, role migration, and no service-role secret.');
