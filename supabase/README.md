@@ -45,3 +45,12 @@ Important safeguards:
 - A profile row must reference an existing Auth user UUID; do not invent UUIDs.
 - The student account link is stored in `students.auth_user_id`; parent links are stored in `parent_student`.
 - Do not execute the historical `schema.sql` against the live project to create these records.
+
+## Prepared account-access hardening migration
+
+`migrations/202611300001_harden_can_access_student_role.sql` tightens the existing `private.can_access_student(uuid)` helper so:
+- teachers retain access to all student records;
+- a student can access a student row only when the profile role is `student` and `students.auth_user_id = auth.uid()`;
+- a parent can access a student row only when the profile role is `parent` and a matching `parent_student` link exists.
+
+This migration is prepared in the repository only. It has **not** been applied to the live database. Before applying it, take a fresh backup, review the SQL against the current live function and RLS policies, then run the account QA checklist in [ACCOUNT_QA.md](./ACCOUNT_QA.md). The migration uses `CREATE OR REPLACE FUNCTION` and does not alter student records or table structure.
