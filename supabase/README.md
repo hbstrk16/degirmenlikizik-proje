@@ -54,3 +54,20 @@ Important safeguards:
 - a parent can access a student row only when the profile role is `parent` and a matching `parent_student` link exists.
 
 This migration is prepared in the repository only. It has **not** been applied to the live database. Before applying it, take a fresh backup, review the SQL against the current live function and RLS policies, then run the account QA checklist in [ACCOUNT_QA.md](./ACCOUNT_QA.md). The migration uses `CREATE OR REPLACE FUNCTION` and does not alter student records or table structure.
+
+## Read-only RLS review (2026-11-30)
+
+A read-only inspection of the live database confirmed that every public base table currently has row-level security enabled. The active access model is:
+
+- Student-linked education tables use `private.can_access_student(student_id)` for SELECT; INSERT, UPDATE, and DELETE policies are teacher-role-only.
+- The `students` table uses the same helper for SELECT and teacher-only write policies.
+- `parent_student` lets a parent read only their own relationship rows; relationship writes are teacher-only.
+- `profiles` allows a user to read their own profile and teachers to read profiles; profile writes are teacher-only.
+- `exam_comparison_groups` is scoped to the owning teacher account.
+- `teacher_study_plans` and `saturday_lesson_ratings` are teacher-only.
+
+The live `private.can_access_student(uuid)` function is currently SECURITY DEFINER, STABLE, owned by `postgres`, and configured with an empty search path. Its current ACL denies EXECUTE to `anon` and grants it to `authenticated`. The prepared `CREATE OR REPLACE FUNCTION` migration keeps the existing signature, so PostgreSQL preserves the function's existing owner and privileges; review those again after any future replacement.
+
+One legacy-data observation: `values_records` still has a linked-student/parent SELECT policy through `private.can_access_student(student_id)`, even though the current student and parent portal code does not query or display that table. Its rows are retained and the teacher backup still exports them. If the intended policy is that legacy values-education records must be teacher-only, prepare and review a separate policy migration before changing that access. No policy was changed during this audit.
+
+The audit used read-only catalog queries only. No live tables, policies, functions, or records were modified.
