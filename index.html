@@ -1004,7 +1004,7 @@ async function renderStudentPortal(userId){
    supabaseClient.from('exam_targets').select('*').eq('student_id',sid).maybeSingle()
   ]);
   for(const result of [workRes,examRes,bookRes,attendanceRes,targetRes])if(result.error)throw result.error;
-  const work=workRes.data||[],exams=examRes.data||[],books=bookRes.data||[],attendance=attendanceRes.data||[],target=targetRes.data;
+  const work=(workRes.data||[]).filter(x=>hasStudyData(x)&&isReportableEtutRecord(x)),exams=examRes.data||[],books=bookRes.data||[],attendance=attendanceRes.data||[],target=targetRes.data;
   const totalQuestions=work.reduce((n,x)=>n+Number(x.total_questions||0),0),totalNet=work.reduce((n,x)=>n+Number(x.net??(Number(x.correct||0)-Number(x.wrong||0)/3)),0);
   const latestExam=exams[0],avgExam=exams.length?exams.reduce((n,x)=>n+Number(x.total_net||0),0)/exams.length:0;
   $('studentPortalName').textContent='Merhaba, '+student.full_name;
@@ -1062,7 +1062,7 @@ async function loadParentChild(studentId){
   const now=new Date(),monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
   const dateValue=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day};
   const from=dateValue(monday),to=dateValue(now),within=d=>String(d||'').slice(0,10)>=from&&String(d||'').slice(0,10)<=to;
-  const weekWork=work.filter(x=>within(x.recorded_on)),weekExams=exams.filter(x=>within(x.exam_date)),weekAttendance=attendance.filter(x=>within(x.attendance_date)),weekBooks=books.filter(x=>within(x.recorded_on));
+  const weekWork=work.filter(x=>within(x.recorded_on)&&hasStudyData(x)&&isReportableEtutRecord(x)),weekExams=exams.filter(x=>within(x.exam_date)),weekAttendance=attendance.filter(x=>within(x.attendance_date)),weekBooks=books.filter(x=>within(x.recorded_on));
   const fmt=d=>{const v=String(d||'').slice(0,10);if(!v)return 'Tarih belirtilmedi';const p=v.split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:safe(v)};
   const metric=(label,value)=>'<div class="stat"><small>'+label+'</small><strong>'+value+'</strong></div>';
   const item=(title,detail,note='')=>'<div class="entry"><b>'+safe(title)+'</b><small>'+safe(detail)+(note?' • '+safe(note):'')+'</small></div>';
