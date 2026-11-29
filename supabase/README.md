@@ -53,7 +53,7 @@ Important safeguards:
 - a student can access a student row only when the profile role is `student` and `students.auth_user_id = auth.uid()`;
 - a parent can access a student row only when the profile role is `parent` and a matching `parent_student` link exists.
 
-This migration is prepared in the repository only. It has **not** been applied to the live database. Before applying it, take a fresh backup, review the SQL against the current live function and RLS policies, then run the account QA checklist in [ACCOUNT_QA.md](./ACCOUNT_QA.md). The migration uses `CREATE OR REPLACE FUNCTION` and does not alter student records or table structure.
+**Applied to the live database on 2026-11-30.** Post-application verification confirmed teacher/student/parent role checks, `anon` EXECUTE denied, and `authenticated` EXECUTE retained. The migration does not alter student records or table structure. Complete the account QA checklist in [ACCOUNT_QA.md](./ACCOUNT_QA.md) before creating student/parent accounts.
 
 ## Read-only RLS review (2026-11-30)
 
@@ -68,13 +68,13 @@ A read-only inspection of the live database confirmed that every public base tab
 
 The live `private.can_access_student(uuid)` function is currently SECURITY DEFINER, STABLE, owned by `postgres`, and configured with an empty search path. Its current ACL denies EXECUTE to `anon` and grants it to `authenticated`. The prepared `CREATE OR REPLACE FUNCTION` migration keeps the existing signature, so PostgreSQL preserves the function's existing owner and privileges; review those again after any future replacement.
 
-One legacy-data observation: `values_records` still has a linked-student/parent SELECT policy through `private.can_access_student(student_id)`, even though the current student and parent portal code does not query or display that table. Its rows are retained and the teacher backup still exports them. The prepared migration `migrations/202611300002_restrict_legacy_values_records_to_teacher.sql` replaces that SELECT policy with a teacher-only policy. It preserves every existing row and keeps teacher backup access. This migration is repository-only and has not been applied to the live database.
+One legacy-data observation: `values_records` still has a linked-student/parent SELECT policy through `private.can_access_student(student_id)`, even though the current student and parent portal code does not query or display that table. Its rows are retained and the teacher backup still exports them. The migration `migrations/202611300002_restrict_legacy_values_records_to_teacher.sql` replaced that SELECT policy with a teacher-only policy on 2026-11-30. Post-application verification confirmed that the only SELECT policy is teacher-only. It preserves every existing row and keeps teacher backup access.
 
 The audit used read-only catalog queries only. No live tables, policies, functions, or records were modified.
 
 ## Prepared legacy-record access migration
 
-`migrations/202611300002_restrict_legacy_values_records_to_teacher.sql` removes linked student/parent SELECT access to the retired `values_records` section and grants SELECT to teachers only. It does not delete or modify records. The teacher's JSON backup continues to include this historical table. This migration is prepared in the branch only; it has **not** been applied to the live database.
+`migrations/202611300002_restrict_legacy_values_records_to_teacher.sql` removes linked student/parent SELECT access to the retired `values_records` section and grants SELECT to teachers only. It does not delete or modify records. The teacher's JSON backup continues to include this historical table. **Applied to the live database on 2026-11-30.** The policy was queried after application to confirm teacher-only SELECT access. Existing rows were not deleted or modified.
 
 ## Supabase advisor findings (2026-11-30)
 
@@ -82,3 +82,12 @@ The audit used read-only catalog queries only. No live tables, policies, functio
 - **Performance information:** the advisor reported eight unused indexes. These are informational findings, not proof that the indexes are unnecessary. Do not drop them without a longer usage review and query-plan analysis.
 
 No Auth configuration or indexes were changed during this review.
+
+
+## Live deployment status (2026-11-30)
+
+- Application changes from PR #25 were squash-merged into `main` (merge commit `b3532e295efba7e850a722248343b38609564693`).
+- Both access-control migrations were applied to Supabase project `rcznuwejtkwgdruegspi` and verified from the live catalog.
+- No student or parent Auth users were created; the project currently has one teacher profile and no student/parent profiles.
+- Existing student records, exam results, attendance, reading data, and study records were not modified by these migrations.
+- Browser/iPhone visual verification remains a manual follow-up.
