@@ -723,13 +723,15 @@ main{max-width:1200px}
 .dashboard-subtitle{font-size:14px;margin:18px 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 @media(max-width:760px){.header-actions{width:100%;justify-content:flex-start}.header-actions button{flex:1 1 auto}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.dashboard-overview-heading{flex-direction:column}.dashboard-live{align-self:flex-start}.dashboard-stats .stat strong{font-size:20px}}
+
+.system-status{font-size:11px;color:#47745a;margin-top:4px}.system-error{color:#a33b45!important}
 </style></head><body>
 <header class="top"><div class="mark">D</div><div><b>Değirmenlikızık Proje</b><small>Eğitim ve gelişim takip sistemi</small></div></header><main>
 <section id="login"><div class="eyebrow">HEDEF • TAKİP • GELİŞİM</div><h1>Her öğrencinin başarı yolculuğu.</h1><p class="muted">Öğretmen, öğrenci ve veli için eğitim takip alanı.</p><div class="card"><h2>Öğretmen girişi</h2><label for="person">E-posta adresi</label><input id="person" type="email" autocomplete="username" placeholder="E-posta adresiniz"><label for="teacherPassword">Şifre</label><input id="teacherPassword" type="password" autocomplete="current-password" placeholder="Öğretmen şifreniz"><button id="teacherLoginBtn" type="button" class="full" onclick="teacherLogin()">Şifre ile giriş yap</button><button type="button" class="secondary full" onclick="requestTeacherPasswordReset()">Şifremi unuttum / İlk şifremi belirle</button><p id="authmsg" class="muted">Öğretmen hesabınıza e-posta ve şifrenizle giriş yapın. İlk kullanımda şifre belirlemek için “Şifremi unuttum” bağlantısını kullanın.</p><p class="muted" style="margin-top:16px">Bu sistem şu anda yalnızca öğretmen kullanımına açıktır.</p></div></section><section id="passwordRecovery" class="card hide"><h2>Öğretmen şifresi belirle</h2><p class="muted">Yeni şifrenizi iki kez girin.</p><label for="newTeacherPassword">Yeni şifre</label><input id="newTeacherPassword" type="password" autocomplete="new-password" placeholder="En az 8 karakter"><label for="confirmTeacherPassword">Yeni şifreyi tekrar girin</label><input id="confirmTeacherPassword" type="password" autocomplete="new-password" placeholder="Şifrenizi tekrar yazın"><button type="button" class="full" onclick="saveTeacherPassword()">Şifremi kaydet</button><p id="passwordRecoveryMsg" class="muted"></p></section>
 <section id="app" class="hide"><div class="roleline"><div><div class="eyebrow" id="rolelabel">ÖĞRETMEN PANELİ</div><h1 id="hello">Hoş geldiniz</h1></div><div class="header-actions"><button class="secondary" type="button" onclick="refreshSystemData()">Verileri yenile</button><button class="secondary" type="button" onclick="exportDataBackup()">Veri yedeği al</button><button class="secondary" onclick="logout()">Çıkış</button></div></div>
 <nav class="tabs"><button class="tab on" onclick="show('home',this)">Genel Bakış</button><button class="tab" onclick="show('students',this)">Öğrenciler</button><button class="tab" onclick="show('work',this)">Etüt Takibi</button><button class="tab" onclick="show('exams',this)">Denemeler</button><button class="tab" onclick="show('books',this)">Kitap Okuma</button><button class="tab" onclick="show('attendance',this)">Devamsızlık</button><button class="tab" onclick="show('reports',this)">Haftalık Rapor</button></nav>
 <div id="home" class="page on">
- <section class="card dashboard-overview"><div class="dashboard-overview-heading"><div><div class="eyebrow">SİSTEM ÖZETİ</div><h2>Öğrenci gelişim merkezi</h2><p id="dashboardDate" class="muted">Veriler yükleniyor...</p></div><span class="dashboard-live">Canlı veriler</span></div><div id="teacherStats" class="stats dashboard-stats"><div class="stat"><small>Veriler yükleniyor</small><strong>—</strong></div></div><div class="dashboard-quick-actions"><button type="button" class="secondary" onclick="openDashboardSection('students')">Öğrenciler</button><button type="button" class="secondary" onclick="openDashboardSection('work')">Etüt girişi</button><button type="button" class="secondary" onclick="openDashboardSection('exams')">Deneme girişi</button><button type="button" class="secondary" onclick="openDashboardSection('books')">Kitap takibi</button><button type="button" class="secondary" onclick="openDashboardSection('attendance')">Devamsızlık</button><button type="button" class="secondary" onclick="openDashboardSection('reports')">Veli raporu</button></div><h3 class="dashboard-subtitle">Son deneme kayıtları</h3><div id="dashboardRecentExams"><p class="muted">Henüz kayıt yok.</p></div></section>
+ <section class="card dashboard-overview"><div class="dashboard-overview-heading"><div><div class="eyebrow">SİSTEM ÖZETİ</div><h2>Öğrenci gelişim merkezi</h2><p id="dashboardDate" class="muted">Veriler yükleniyor...</p><p id="systemStatus" class="muted" aria-live="polite">Veri bağlantısı hazırlanıyor.</p></div><span class="dashboard-live">Canlı veriler</span></div><div id="teacherStats" class="stats dashboard-stats"><div class="stat"><small>Veriler yükleniyor</small><strong>—</strong></div></div><div class="dashboard-quick-actions"><button type="button" class="secondary" onclick="openDashboardSection('students')">Öğrenciler</button><button type="button" class="secondary" onclick="openDashboardSection('work')">Etüt girişi</button><button type="button" class="secondary" onclick="openDashboardSection('exams')">Deneme girişi</button><button type="button" class="secondary" onclick="openDashboardSection('books')">Kitap takibi</button><button type="button" class="secondary" onclick="openDashboardSection('attendance')">Devamsızlık</button><button type="button" class="secondary" onclick="openDashboardSection('reports')">Veli raporu</button></div><h3 class="dashboard-subtitle">Son deneme kayıtları</h3><div id="dashboardRecentExams"><p class="muted">Henüz kayıt yok.</p></div></section>
  <section class="card dashboard-plan dashboard-program-only">
   <div class="dashboard-program-heading">
    <div><div class="eyebrow">DEĞİRMENLİKIZIK PROJE • GÜNLÜK AKIŞ</div><h2 id="todayPlanTitle">Günlük etüt programı</h2><p>Bugünün ders ve etüt saatleri</p></div>
@@ -1063,6 +1065,53 @@ function printParentPortalReport(){
  win.document.close();win.focus();setTimeout(()=>win.print(),350);
 }
 
+async function refreshSystemData(){
+ const button=document.querySelector('[onclick="refreshSystemData()"]');
+ if(button?.disabled)return;
+ if(button){button.disabled=true;button.textContent='Yenileniyor...'}
+ try{await ensureTeacherSession();const ok=await render();if(ok)alert('Sistem verileri güncellendi.')}
+ catch(e){alert('Veriler yenilenemedi: '+(e.message||e))}
+ finally{if(button){button.disabled=false;button.textContent='Verileri yenile'}}
+}
+async function exportDataBackup(){
+ const button=document.querySelector('[onclick="exportDataBackup()"]');
+ if(button?.disabled)return;
+ if(button){button.disabled=true;button.textContent='Yedek hazırlanıyor...'}
+ try{
+  await ensureTeacherSession();
+  if(!cache.raw)throw new Error('Önce sistem verilerini yenileyin.');
+  const [parentLinks,comparisonGroups,studyPlans,values]=await Promise.all([
+   loadTable('parent_student'),loadTable('exam_comparison_groups'),
+   loadTable('teacher_study_plans'),loadTable('values_records')
+  ]);
+  const backup={
+   application:'Değirmenlikızık Proje',
+   formatVersion:1,
+   exportedAt:new Date().toISOString(),
+   note:'Bu dosya veri yedeğidir. Geri yükleme işlemi otomatik yapılmaz.',
+   tables:{
+    students:cache.raw.students||[],
+    study_records:cache.raw.study_records||[],
+    exam_results:cache.raw.exam_results||[],
+    reading_records:cache.raw.reading_records||[],
+    exam_targets:cache.raw.exam_targets||[],
+    attendance_records:cache.raw.attendance_records||[],
+    saturday_lesson_ratings:cache.raw.saturday_lesson_ratings||[],
+    exam_target_snapshots:cache.raw.exam_target_snapshots||[],
+    parent_student:parentLinks,
+    exam_comparison_groups:comparisonGroups,
+    teacher_study_plans:studyPlans,
+    values_records:values
+   }
+  };
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='degirmenlikizik-proje-yedek-'+localDateValue()+'.json';
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  alert('Veri yedeği indirildi. Dosyayı güvenli bir yerde saklayın; öğrenci bilgileri içerir.');
+ }catch(e){alert('Yedek oluşturulamadı: '+(e.message||e))}
+ finally{if(button){button.disabled=false;button.textContent='Veri yedeği al'}}
+}
 async function logout(){await supabaseClient.auth.signOut();location.reload()}
 ensureSupabaseClient().then(()=>{supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){setTimeout(showTeacherPasswordRecovery,0);return}if(session&&!teacherPasswordFlow)setTimeout(()=>startSession().catch(error=>{$('authmsg').textContent=error.message}),0)});return startSession()}).catch(error=>{$('authmsg').textContent='Giriş sistemi yüklenemedi. Sayfayı yenileyin veya internet bağlantısını kontrol edin.'});
 function show(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
@@ -1085,7 +1134,7 @@ function renderTeacherDashboard(){
   ['Son deneme ortalaması',average===null?'—':average.toFixed(2).replace('.',',')+' net']
  ];
  box.innerHTML=values.map(([label,value])=>'<div class="stat"><small>'+label+'</small><strong>'+value+'</strong></div>').join('');
- const date=$('dashboardDate');if(date)date.textContent=new Intl.DateTimeFormat('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+ const date=$('dashboardDate');if(date)date.textContent=new Intl.DateTimeFormat('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());const status=$('systemStatus');if(status){status.textContent='Veriler başarıyla güncellendi • '+new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit'}).format(new Date());status.className='muted system-status';}
  const recent=$('dashboardRecentExams');
  if(recent){
   const rows=[...cache.exams].sort((a,b)=>String(b.exam_date||'').localeCompare(String(a.exam_date||''))).slice(0,5);
@@ -1115,7 +1164,7 @@ function renderStudentGradeOptions(){
  select.innerHTML='<option value="">Tüm sınıflar</option>'+grades.map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join('');
  if(grades.includes(prior))select.value=prior;
 }
-async function render(){try{let ratingLoadError=null;const [s,w,e,b,t,a,sr,ts]=await Promise.all(['students','study_records','exam_results','reading_records','exam_targets','attendance_records'].map(loadTable).concat([loadTable('saturday_lesson_ratings').catch(err=>{ratingLoadError=err.message;return []}),loadTable('exam_target_snapshots')]));cache.raw={students:s,study_records:w,exam_results:e,reading_records:b,exam_targets:t,attendance_records:a,saturday_lesson_ratings:sr,exam_target_snapshots:ts};cache.saturdayRatings=sr;cache.saturdayRatingLoadError=ratingLoadError;cache.targetSnapshots=ts;cache.students=s;cache.targets=t;cache.attendance=a.map(x=>({...x,student:s.find(z=>z.id===x.student_id)?.full_name||'Silinmiş öğrenci'}));populateStudentSelect();populateAllStudentSelects();populateExamModuleSelects();const name=id=>s.find(x=>x.id===id)?.full_name||'Silinmiş öğrenci';cache.work=w.map(x=>({...x,student:name(x.student_id)}));cache.exams=e.map(x=>({...x,student:name(x.student_id),name:x.exam_name,net:x.total_net}));cache.books=b.map(x=>({...x,student:name(x.student_id),title:x.title,progress:x.progress}));renderTeacherDashboard();renderBookRecords();renderAttendanceRecords();if($('attDate')&&!$('attDate').value)$('attDate').value=today();if($('bookDate')&&!$('bookDate').value)$('bookDate').value=today();renderTodayPlan();setDefaultReportDates();setDailyReportDefaults();if(dailyReportHasBeenGenerated)makeDailyReport();renderStudentGradeOptions();renderStudentDirectory();$('worklist').innerHTML=cache.work.length?cache.work.map(x=>row(x.student+' • '+x.subject,x.recorded_on,Number(x.net).toFixed(2)+' net / '+x.status)).join(''):'<p class="muted">Henüz kayıt yok.</p>';renderExamModule();if($('workdate')){if(!$('workdate').value)$('workdate').value=localDateValue();loadWorkSessions();renderSaturdayRatings();}}catch(e){alert('Veriler yüklenemedi: '+e.message)}}
+async function render(){try{let ratingLoadError=null;const [s,w,e,b,t,a,sr,ts]=await Promise.all(['students','study_records','exam_results','reading_records','exam_targets','attendance_records'].map(loadTable).concat([loadTable('saturday_lesson_ratings').catch(err=>{ratingLoadError=err.message;return []}),loadTable('exam_target_snapshots')]));cache.raw={students:s,study_records:w,exam_results:e,reading_records:b,exam_targets:t,attendance_records:a,saturday_lesson_ratings:sr,exam_target_snapshots:ts};cache.saturdayRatings=sr;cache.saturdayRatingLoadError=ratingLoadError;cache.targetSnapshots=ts;cache.students=s;cache.targets=t;cache.attendance=a.map(x=>({...x,student:s.find(z=>z.id===x.student_id)?.full_name||'Silinmiş öğrenci'}));populateStudentSelect();populateAllStudentSelects();populateExamModuleSelects();const name=id=>s.find(x=>x.id===id)?.full_name||'Silinmiş öğrenci';cache.work=w.map(x=>({...x,student:name(x.student_id)}));cache.exams=e.map(x=>({...x,student:name(x.student_id),name:x.exam_name,net:x.total_net}));cache.books=b.map(x=>({...x,student:name(x.student_id),title:x.title,progress:x.progress}));renderTeacherDashboard();renderBookRecords();renderAttendanceRecords();if($('attDate')&&!$('attDate').value)$('attDate').value=today();if($('bookDate')&&!$('bookDate').value)$('bookDate').value=today();renderTodayPlan();setDefaultReportDates();setDailyReportDefaults();if(dailyReportHasBeenGenerated)makeDailyReport();renderStudentGradeOptions();renderStudentDirectory();$('worklist').innerHTML=cache.work.length?cache.work.map(x=>row(x.student+' • '+x.subject,x.recorded_on,Number(x.net).toFixed(2)+' net / '+x.status)).join(''):'<p class="muted">Henüz kayıt yok.</p>';renderExamModule();if($('workdate')){if(!$('workdate').value)$('workdate').value=localDateValue();loadWorkSessions();renderSaturdayRatings();}return true}catch(e){const status=$('systemStatus');if(status){status.textContent='Veriler yüklenemedi: '+(e.message||'Bağlantı hatası');status.className='muted system-error';}alert('Veriler yüklenemedi: '+e.message);return false}}
 async function studentIdByName(name){const s=cache.students.find(x=>x.full_name.trim().toLocaleLowerCase('tr-TR')===name.trim().toLocaleLowerCase('tr-TR'));if(!s)throw new Error('Öğrenci bulunamadı. Önce Öğrenciler sekmesinden ekleyin.');return s.id}
 async function ensureTeacherSession(){const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();if(sessionError||!session?.access_token)throw new Error('Öğretmen oturumu bulunamadı veya süresi dolmuş. Lütfen sayfayı yenileyip yeniden giriş yapın.');if(currentProfile?.role!=='teacher'){const {data:profile,error:profileError}=await supabaseClient.from('profiles').select('role').eq('id',session.user.id).maybeSingle();if(profileError)throw profileError;if(profile?.role!=='teacher')throw new Error('Bu işlem yalnızca öğretmen hesabıyla yapılabilir.');currentProfile={...currentProfile,id:session.user.id,role:profile.role};}return session}
 async function saveRow(table,payload){await ensureTeacherSession();const {error}=await supabaseClient.from(table).insert(payload);if(error)throw error;await render();alert('Kayıt veritabanına kaydedildi.')}
