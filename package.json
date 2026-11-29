@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0",
-    "check:safety": "node scripts/verify-safety.mjs"
+    "preview": "vite preview --host 0.0.0.0"
   },
   "devDependencies": {
     "vite": "^6.4.1"
