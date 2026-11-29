@@ -75,3 +75,10 @@ The audit used read-only catalog queries only. No live tables, policies, functio
 ## Prepared legacy-record access migration
 
 `migrations/202611300002_restrict_legacy_values_records_to_teacher.sql` removes linked student/parent SELECT access to the retired `values_records` section and grants SELECT to teachers only. It does not delete or modify records. The teacher's JSON backup continues to include this historical table. This migration is prepared in the branch only; it has **not** been applied to the live database.
+
+## Supabase advisor findings (2026-11-30)
+
+- **Security warning:** leaked-password protection is disabled. This does not mean a password was leaked; it means Auth is not rejecting passwords already found in breach datasets. Supabase documents this option as available on Pro plans and above. If the project is on the Free plan, keep the warning documented and strengthen the available password settings (minimum length of at least 8 characters and the strongest available character requirements). Do not place password values in source control or chat.
+- **Performance information:** the advisor reported eight unused indexes. These are informational findings, not proof that the indexes are unnecessary. Do not drop them without a longer usage review and query-plan analysis.
+
+No Auth configuration or indexes were changed during this review.
