@@ -43,6 +43,7 @@ assert.match(migration, /current_user_role\(\) = 'parent'/, 'Migration must chec
 assert.match(readme, /has \*\*not\*\* been applied to the live database/i, 'Documentation must state that the migration is not live');
 assert.match(legacyPolicyMigration, /drop policy if exists "authorized read values_records"/i, 'Legacy values policy must be replaced');
 assert.match(legacyPolicyMigration, /using \(\(select private\.current_user_role\(\)\) = 'teacher'\)/i, 'Legacy values records must become teacher-readable only');
+assert.match(html, /values_records:values/, 'Teacher JSON backup must continue preserving legacy values records');
 assert.doesNotMatch(html, /service_role|sb_secret_/, 'Browser code must not contain a service-role or secret key');
 
 console.log('Safety checks passed: JavaScript syntax, read-only portals, parent scoping, etüt filter, net formula, teacher-only account linking, role migration, and no service-role secret.');
