@@ -707,6 +707,18 @@ main{max-width:1200px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 
+
+.account-link-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.account-link-summary span{padding:10px;border:1px solid #e4e9ee;border-radius:10px;background:#f8fafb;font-size:11px}
+.account-link-summary b{display:block;font-size:20px;color:#29455f}
+.account-link-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.9fr);gap:12px;align-items:center;padding:12px 0;border-top:1px solid #edf0f3}
+.account-link-controls{display:flex;gap:7px;align-items:center}
+.account-link-controls select{flex:1;min-width:0}
+.account-linked{color:#39734f;font-weight:700}.account-unlinked{color:#8b6a3e}
+.parent-link-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.parent-link-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:20px;background:#eef2f5;font-size:11px}
+.parent-link-chip button{min-height:20px!important;padding:0 4px!important;border:0;background:transparent;color:#8b4650}
+@media(max-width:620px){.account-link-row{grid-template-columns:1fr}.account-link-controls{width:100%}.account-link-controls button{min-width:86px}}
 /* System refresh: responsive overview, quick actions and safe data tools */
 .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .header-actions button{min-height:40px;padding:9px 12px;font-size:12px}
@@ -757,7 +769,7 @@ main{max-width:1200px}
   <div id="todayPlan"><p class="muted">Günlük program yükleniyor...</p></div>
  </section>
 </div>
-<div id="students" class="page"><div class="roleline"><h2>Öğrenci listesi</h2><div><button onclick="openStudentForm()">+ Öğrenci ekle</button></div></div><div class="card"><div class="grid"><div><label for="studentSearch">Öğrenci ara</label><input id="studentSearch" type="search" placeholder="Ad veya soyad yazın" oninput="renderStudentDirectory()"></div><div><label for="studentGradeFilter">Sınıfa göre filtrele</label><select id="studentGradeFilter" onchange="renderStudentDirectory()"><option value="">Tüm sınıflar</option></select></div></div><p id="studentFilterSummary" class="muted">Tüm öğrenciler listeleniyor.</p></div><div class="card" id="studentlist"><p class="muted">Henüz öğrenci eklenmedi.</p></div></div>
+<div id="students" class="page"><div class="roleline"><h2>Öğrenci listesi</h2><div><button onclick="openStudentForm()">+ Öğrenci ekle</button></div></div><div class="card"><div class="grid"><div><label for="studentSearch">Öğrenci ara</label><input id="studentSearch" type="search" placeholder="Ad veya soyad yazın" oninput="renderStudentDirectory()"></div><div><label for="studentGradeFilter">Sınıfa göre filtrele</label><select id="studentGradeFilter" onchange="renderStudentDirectory()"><option value="">Tüm sınıflar</option></select></div></div><p id="studentFilterSummary" class="muted">Tüm öğrenciler listeleniyor.</p></div><div class="card" id="studentlist"><p class="muted">Henüz öğrenci eklenmedi.</p></div><section class="card" id="accountLinkPanel"><div class="eyebrow">HESAP YÖNETİMİ</div><h2>Öğrenci ve veli hesaplarını eşleştir</h2><p class="muted">Önce güvenli yönetici alanında hesap ve profil oluşturulur. Bu bölüm yalnızca mevcut öğrenci/veli profillerini öğrenci kayıtlarına bağlar; yeni hesap veya şifre oluşturmaz.</p><div id="accountLinkContent"><p class="muted">Hesap bilgileri yükleniyor...</p></div></section></div>
 <div id="studentDetail" class="page"><div class="roleline"><h2 id="studentDetailName">Öğrenci Detayı</h2><button class="secondary" type="button" onclick="show('students',document.querySelector('.tabs .tab:nth-child(2)'))">Öğrenci listesine dön</button></div><div id="studentDetailContent"><p class="muted">Öğrenci seçin.</p></div></div>
 <div id="work" class="page"><h2>Günlük etüt takibi</h2><div class="card"><div class="grid"><div><label for="workdate">Etüt tarihi</label><input id="workdate" type="date" onchange="loadWorkSessions()"></div><div><label for="workSession">Günün etüdü</label><select id="workSession" onchange="renderWorkTable()"><option value="">Önce tarih seçin</option></select></div></div><p class="muted">Seçtiğin etüt için bütün öğrenciler tek tabloda listelenir. Soru sayıları ve sonuçlar gerçekleşen çalışmaya göre girilir.</p><div id="workSessionInfo" class="muted"></div></div><div class="card" id="workTable"><p class="muted">Etüt seçildiğinde öğrenci takip tablosu burada açılacak.</p></div><button class="full" id="saveWorkBatch" type="button" onclick="saveWorkBatch()">Bu etüdün kayıtlarını kaydet</button><div class="card" id="worklist"><h3>Seçili etüdün kayıtları</h3><p class="muted">Henüz kayıt yok.</p></div><div class="card hide" id="saturdayRatingPanel"><div class="eyebrow">CUMARTESİ ÖĞRETMEN DEĞERLENDİRMESİ</div><h2>Ders dinleme ve katılım puanları</h2><p class="muted">Bu puanlama ders programındaki saatlerden bağımsızdır. Her öğrenciye beş ders için ayrı ayrı 10 üzerinden puan ver.</p><div id="saturdayRatingContent"></div><button class="full" id="saveSaturdayRatings" type="button" onclick="saveSaturdayRatings()">Cumartesi puanlarını kaydet</button></div></div>
 <div id="books" class="page"><h2>Kitap Okuma Takibi</h2><div class="card"><h3>Günlük okuma kaydı ekle</h3><p class="muted">Her gün öğrenci bazında okunan kitabı ve sayfa bilgisini kaydedin. Bu kayıt, seçilen günün günlük raporunda da yer alır.</p><div class="grid"><div><label for="bookDate">Okuma tarihi</label><input id="bookDate" type="date"></div><div><label for="bs">Öğrenci</label><select id="bs"><option value="">Öğrenci seçin</option></select></div><div><label for="bt">Kitap / metin adı</label><input id="bt" placeholder="Kitabın veya metnin adı"></div><div><label for="bp">Okunan sayfa / aralık</label><input id="bp" placeholder="Örn. 25 sayfa veya 30–55"></div><div><label for="bst">Durum</label><select id="bst"><option value="Devam ediyor">Devam ediyor</option><option value="Tamamlandı">Tamamlandı</option></select></div></div><button class="full" onclick="addBook()">Günlük okuma kaydını kaydet</button></div><div class="card"><h3>Seçilen öğrencinin kitap okuma kayıtları</h3><p class="muted">Listede yalnızca seçtiğiniz öğrencinin okuma kayıtları gösterilir.</p><div class="book-record-toolbar"><div><label for="bookStudentFilter">Öğrenci seçin</label><select id="bookStudentFilter" onchange="renderBookRecords()"><option value="">Öğrenci seçin</option></select></div><div id="bookRecordSummary" class="muted" aria-live="polite"></div></div><div id="booklist"><p class="muted">Kitap okuma kayıtlarını görmek için öğrenci seçin.</p></div></div></div>
@@ -827,7 +839,7 @@ async function ensureSupabaseClient(){
  }
  throw new Error('Giriş sistemi yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin.');
 }
-let currentProfile=null, editingStudentId=null, cache={students:[],work:[],exams:[],books:[],values:[],targets:[],attendance:[],saturdayRatings:[]};
+let currentProfile=null, editingStudentId=null, cache={students:[],work:[],exams:[],books:[],values:[],targets:[],attendance:[],saturdayRatings:[],accountProfiles:[],parentLinks:[],accountLinkError:null};
 let parentChildren=[];
 let dailyReportHasBeenGenerated=false;
 let savedExamComparisonGroups=[];
@@ -1250,6 +1262,73 @@ function renderStudentDirectory(){
  const summary=$('studentFilterSummary');if(summary)summary.textContent=rows.length+' / '+cache.students.length+' öğrenci gösteriliyor.';
  box.innerHTML=rows.length?rows.map(x=>'<div class="entry student-row"><div class="student-info"><b>'+safe(x.full_name)+'</b><small>'+safe(x.grade)+'</small></div><button type="button" class="secondary" data-edit-id="'+safe(x.id)+'" onclick="editStudent(this.dataset.editId)">Düzenle</button><button type="button" class="secondary" data-id="'+safe(x.id)+'" onclick="openStudentDetail(this.dataset.id)">Detaylar</button></div>').join(''):'<p class="muted">Arama ve sınıf filtresine uygun öğrenci bulunamadı.</p>';
 }
+
+async function loadAccountLinkData(){
+ cache.accountProfiles=[];cache.parentLinks=[];cache.accountLinkError=null;
+ try{
+  const results=await Promise.all([
+   supabaseClient.from('profiles').select('id,full_name,role').in('role',['student','parent']).order('full_name',{ascending:true}),
+   supabaseClient.from('parent_student').select('parent_user_id,student_id')
+  ]);
+  if(results[0].error)throw results[0].error;
+  if(results[1].error)throw results[1].error;
+  cache.accountProfiles=results[0].data||[];
+  cache.parentLinks=results[1].data||[];
+ }catch(error){cache.accountLinkError=error.message||'Hesap bağlantıları okunamadı.'}
+}
+function renderAccountLinkPanel(){
+ const box=$('accountLinkContent');if(!box)return;
+ if(cache.accountLinkError){box.innerHTML='<p class="system-error">Hesap eşleştirme bilgileri yüklenemedi: '+safe(cache.accountLinkError)+'</p>';return}
+ const students=cache.accountProfiles.filter(p=>p.role==='student');
+ const parents=cache.accountProfiles.filter(p=>p.role==='parent');
+ const used=new Set(cache.students.map(s=>s.auth_user_id).filter(Boolean));
+ const studentRows=cache.students.slice().sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'tr')).map(s=>{
+  const choices=students.filter(p=>p.id===s.auth_user_id||!used.has(p.id));
+  const options='<option value="">Öğrenci hesabı seçin</option>'+choices.map(p=>'<option value="'+safe(p.id)+'" '+(p.id===s.auth_user_id?'selected':'')+'>'+safe(p.full_name)+'</option>').join('');
+  const state=s.auth_user_id?'<small class="account-linked">Hesap bağlı</small>':'<small class="account-unlinked">Hesap bağlı değil</small>';
+  return '<div class="account-link-row"><div><b>'+safe(s.full_name)+'</b><br>'+state+'</div><div class="account-link-controls"><select id="studentAccount_'+safe(s.id)+'" '+(choices.length?'':'disabled')+'>'+options+'</select><button type="button" class="secondary" data-student-id="'+safe(s.id)+'" onclick="saveStudentAccountLink(this.dataset.studentId)" '+(choices.length?'':'disabled')+'>Bağla</button></div></div>';
+ }).join('');
+ const parentRows=cache.students.slice().sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'tr')).map(s=>{
+  const links=cache.parentLinks.filter(x=>x.student_id===s.id);
+  const chips=links.map(x=>{const p=parents.find(z=>z.id===x.parent_user_id);return p?'<span class="parent-link-chip">'+safe(p.full_name)+' <button type="button" data-student-id="'+safe(s.id)+'" data-parent-id="'+safe(p.id)+'" onclick="removeParentAccountLink(this.dataset.studentId,this.dataset.parentId)">×</button></span>':''}).join('');
+  const options='<option value="">Veli hesabı seçin</option>'+parents.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.full_name)+'</option>').join('');
+  return '<div class="account-link-row"><div><b>'+safe(s.full_name)+'</b><div class="parent-link-chips">'+(chips||'<small class="muted">Bağlı veli yok</small>')+'</div></div><div class="account-link-controls"><select id="parentAccount_'+safe(s.id)+'" '+(parents.length?'':'disabled')+'>'+options+'</select><button type="button" class="secondary" data-student-id="'+safe(s.id)+'" onclick="addParentAccountLink(this.dataset.studentId)" '+(parents.length?'':'disabled')+'>Veli ekle</button></div></div>';
+ }).join('');
+ box.innerHTML='<div class="account-link-summary"><span><b>'+students.length+'</b> öğrenci profili</span><span><b>'+parents.length+'</b> veli profili</span><span><b>'+cache.parentLinks.length+'</b> bağlantı</span></div><h3>Öğrenci hesabı</h3>'+(students.length?studentRows:'<p class="muted">Henüz öğrenci rolünde profil yok. Önce Supabase yönetim panelinde Auth kullanıcısı ve profiles kaydı güvenli şekilde oluşturulmalıdır.</p>')+'<h3>Veli hesabı</h3>'+(parents.length?parentRows:'<p class="muted">Henüz veli rolünde profil yok. Önce Supabase yönetim panelinde Auth kullanıcısı ve profiles kaydı güvenli şekilde oluşturulmalıdır.</p>')+'<p class="muted">Şifreler bu ekranda görüntülenmez veya değiştirilmez. Öğrenci hesabı tek öğrenciye bağlanır; veli hesabı birden fazla öğrenciyle ilişkilendirilebilir.</p>';
+}
+async function saveStudentAccountLink(studentId){
+ try{
+  await ensureTeacherSession();
+  const userId=$('studentAccount_'+studentId)?.value;
+  if(!userId)throw new Error('Önce öğrenci hesabı seçin.');
+  if(!cache.accountProfiles.some(p=>p.id===userId&&p.role==='student'))throw new Error('Seçilen profil öğrenci rolünde değil.');
+  if(cache.students.some(s=>s.id!==studentId&&s.auth_user_id===userId))throw new Error('Bu hesap başka bir öğrenciye bağlı.');
+  const result=await supabaseClient.from('students').update({auth_user_id:userId}).eq('id',studentId);
+  if(result.error)throw result.error;
+  await render();alert('Öğrenci hesabı eşleştirildi.');
+ }catch(error){alert('Eşleştirme yapılamadı: '+(error.message||'Bilinmeyen hata'))}
+}
+async function addParentAccountLink(studentId){
+ try{
+  await ensureTeacherSession();
+  const userId=$('parentAccount_'+studentId)?.value;
+  if(!userId)throw new Error('Önce veli hesabı seçin.');
+  if(!cache.accountProfiles.some(p=>p.id===userId&&p.role==='parent'))throw new Error('Seçilen profil veli rolünde değil.');
+  if(cache.parentLinks.some(x=>x.student_id===studentId&&x.parent_user_id===userId))throw new Error('Bu veli zaten bağlı.');
+  const result=await supabaseClient.from('parent_student').insert({parent_user_id:userId,student_id:studentId});
+  if(result.error)throw result.error;
+  await render();alert('Veli hesabı eşleştirildi.');
+ }catch(error){alert('Veli eşleştirmesi yapılamadı: '+(error.message||'Bilinmeyen hata'))}
+}
+async function removeParentAccountLink(studentId,parentId){
+ if(!confirm('Veli hesabının bu öğrenciyle bağlantısı kaldırılsın mı?'))return;
+ try{
+  await ensureTeacherSession();
+  const result=await supabaseClient.from('parent_student').delete().eq('student_id',studentId).eq('parent_user_id',parentId);
+  if(result.error)throw result.error;
+  await render();alert('Veli bağlantısı kaldırıldı.');
+ }catch(error){alert('Veli bağlantısı kaldırılamadı: '+(error.message||'Bilinmeyen hata'))}
+}
 function renderStudyAlerts(){
  const box=$('studyAlerts');if(!box)return;
  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-6);cutoff.setHours(0,0,0,0);
@@ -1264,7 +1343,7 @@ function renderStudentGradeOptions(){
  select.innerHTML='<option value="">Tüm sınıflar</option>'+grades.map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join('');
  if(grades.includes(prior))select.value=prior;
 }
-async function render(){try{let ratingLoadError=null;const [s,w,e,b,t,a,sr,ts]=await Promise.all(['students','study_records','exam_results','reading_records','exam_targets','attendance_records'].map(loadTable).concat([loadTable('saturday_lesson_ratings').catch(err=>{ratingLoadError=err.message;return []}),loadTable('exam_target_snapshots')]));cache.raw={students:s,study_records:w,exam_results:e,reading_records:b,exam_targets:t,attendance_records:a,saturday_lesson_ratings:sr,exam_target_snapshots:ts};cache.saturdayRatings=sr;cache.saturdayRatingLoadError=ratingLoadError;cache.targetSnapshots=ts;cache.students=s;cache.targets=t;cache.attendance=a.map(x=>({...x,student:s.find(z=>z.id===x.student_id)?.full_name||'Silinmiş öğrenci'}));populateStudentSelect();populateAllStudentSelects();populateExamModuleSelects();const name=id=>s.find(x=>x.id===id)?.full_name||'Silinmiş öğrenci';cache.work=w.map(x=>({...x,student:name(x.student_id)}));cache.exams=e.map(x=>({...x,student:name(x.student_id),name:x.exam_name,net:x.total_net}));cache.books=b.map(x=>({...x,student:name(x.student_id),title:x.title,progress:x.progress}));renderTeacherDashboard();renderBookRecords();renderAttendanceRecords();if($('attDate')&&!$('attDate').value)$('attDate').value=today();if($('bookDate')&&!$('bookDate').value)$('bookDate').value=today();renderTodayPlan();setDefaultReportDates();setDailyReportDefaults();if(dailyReportHasBeenGenerated)makeDailyReport();renderStudentGradeOptions();renderStudentDirectory();$('worklist').innerHTML=cache.work.length?cache.work.map(x=>row(x.student+' • '+x.subject,x.recorded_on,Number(x.net).toFixed(2)+' net / '+x.status)).join(''):'<p class="muted">Henüz kayıt yok.</p>';renderExamModule();if($('workdate')){if(!$('workdate').value)$('workdate').value=localDateValue();loadWorkSessions();renderSaturdayRatings();}return true}catch(e){const status=$('systemStatus');if(status){status.textContent='Veriler yüklenemedi: '+(e.message||'Bağlantı hatası');status.className='muted system-error';}alert('Veriler yüklenemedi: '+e.message);return false}}
+async function render(){try{let ratingLoadError=null;const [s,w,e,b,t,a,sr,ts]=await Promise.all(['students','study_records','exam_results','reading_records','exam_targets','attendance_records'].map(loadTable).concat([loadTable('saturday_lesson_ratings').catch(err=>{ratingLoadError=err.message;return []}),loadTable('exam_target_snapshots')]));cache.raw={students:s,study_records:w,exam_results:e,reading_records:b,exam_targets:t,attendance_records:a,saturday_lesson_ratings:sr,exam_target_snapshots:ts};cache.saturdayRatings=sr;cache.saturdayRatingLoadError=ratingLoadError;cache.targetSnapshots=ts;cache.students=s;cache.targets=t;cache.attendance=a.map(x=>({...x,student:s.find(z=>z.id===x.student_id)?.full_name||'Silinmiş öğrenci'}));populateStudentSelect();populateAllStudentSelects();populateExamModuleSelects();const name=id=>s.find(x=>x.id===id)?.full_name||'Silinmiş öğrenci';cache.work=w.map(x=>({...x,student:name(x.student_id)}));cache.exams=e.map(x=>({...x,student:name(x.student_id),name:x.exam_name,net:x.total_net}));cache.books=b.map(x=>({...x,student:name(x.student_id),title:x.title,progress:x.progress}));renderTeacherDashboard();renderBookRecords();renderAttendanceRecords();if($('attDate')&&!$('attDate').value)$('attDate').value=today();if($('bookDate')&&!$('bookDate').value)$('bookDate').value=today();renderTodayPlan();setDefaultReportDates();setDailyReportDefaults();if(dailyReportHasBeenGenerated)makeDailyReport();renderStudentGradeOptions();renderStudentDirectory();await loadAccountLinkData();renderAccountLinkPanel();$('worklist').innerHTML=cache.work.length?cache.work.map(x=>row(x.student+' • '+x.subject,x.recorded_on,Number(x.net).toFixed(2)+' net / '+x.status)).join(''):'<p class="muted">Henüz kayıt yok.</p>';renderExamModule();if($('workdate')){if(!$('workdate').value)$('workdate').value=localDateValue();loadWorkSessions();renderSaturdayRatings();}return true}catch(e){const status=$('systemStatus');if(status){status.textContent='Veriler yüklenemedi: '+(e.message||'Bağlantı hatası');status.className='muted system-error';}alert('Veriler yüklenemedi: '+e.message);return false}}
 async function studentIdByName(name){const s=cache.students.find(x=>x.full_name.trim().toLocaleLowerCase('tr-TR')===name.trim().toLocaleLowerCase('tr-TR'));if(!s)throw new Error('Öğrenci bulunamadı. Önce Öğrenciler sekmesinden ekleyin.');return s.id}
 async function ensureTeacherSession(){const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();if(sessionError||!session?.access_token)throw new Error('Öğretmen oturumu bulunamadı veya süresi dolmuş. Lütfen sayfayı yenileyip yeniden giriş yapın.');if(currentProfile?.role!=='teacher'){const {data:profile,error:profileError}=await supabaseClient.from('profiles').select('role').eq('id',session.user.id).maybeSingle();if(profileError)throw profileError;if(profile?.role!=='teacher')throw new Error('Bu işlem yalnızca öğretmen hesabıyla yapılabilir.');currentProfile={...currentProfile,id:session.user.id,role:profile.role};}return session}
 async function saveRow(table,payload){await ensureTeacherSession();const {error}=await supabaseClient.from(table).insert(payload);if(error)throw error;await render();alert('Kayıt veritabanına kaydedildi.')}
