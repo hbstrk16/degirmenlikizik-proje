@@ -1010,7 +1010,21 @@ async function teacherLogin(){
 }
 async function requestTeacherPasswordReset(){const email=$('person').value.trim(),msg=$('authmsg');if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent='Şifre yenileme bağlantısı için önce e-posta adresinizi yazın.';$('person').focus();return}try{await ensureSupabaseClient();const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;msg.textContent='Eğer bu adres sistemde kayıtlı bir hesaba aitse şifre yenileme bağlantısı gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.'}catch(error){msg.textContent='Bağlantı gönderilemedi: '+(error.message||'Lütfen tekrar deneyin.')}}
 function showTeacherPasswordRecovery(){ $('login').classList.add('hide');$('app').classList.add('hide');$('passwordRecovery').classList.remove('hide'); }
-async function saveTeacherPassword(){const password=$('newTeacherPassword').value,confirm=$('confirmTeacherPassword').value,msg=$('passwordRecoveryMsg');if(password.length<8){msg.textContent='Şifreniz en az 8 karakter olmalıdır.';return}if(password!==confirm){msg.textContent='Şifreler birbiriyle eşleşmiyor.';return}try{await ensureSupabaseClient();const {data:{session}}=await supabaseClient.auth.getSession();if(!session)throw new Error('Şifre belirleme oturumu bulunamadı. E-postadaki bağlantıyı yeniden açın.');const {data:profile,error:profileError}=await supabaseClient.from('profiles').select('role').eq('id',session.user.id).maybeSingle();if(profileError)throw profileError;if(profile?.role!=='teacher'){await supabaseClient.auth.signOut();throw new Error('Bu şifre belirleme alanı yalnızca öğretmen hesabı içindir.')}const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;msg.textContent='Şifreniz kaydedildi. Öğretmen paneli açılıyor...';$('passwordRecovery').classList.add('hide');await startSession()}catch(error){msg.textContent='Şifre kaydedilemedi: '+(error.message||'Lütfen tekrar deneyin.')}}
+async function saveTeacherPassword(){
+ const password=$('newTeacherPassword').value,confirm=$('confirmTeacherPassword').value,msg=$('passwordRecoveryMsg');
+ if(password.length<8){msg.textContent='Şifreniz en az 8 karakter olmalıdır.';return}
+ if(password!==confirm){msg.textContent='Şifreler birbiriyle eşleşmiyor.';return}
+ try{
+  await ensureSupabaseClient();
+  const {data:{session}}=await supabaseClient.auth.getSession();
+  if(!session)throw new Error('Şifre yenileme oturumu bulunamadı. E-postadaki bağlantıyı yeniden açın.');
+  const {error}=await supabaseClient.auth.updateUser({password});
+  if(error)throw error;
+  msg.textContent='Şifreniz kaydedildi. Hesap paneliniz açılıyor...';
+  $('passwordRecovery').classList.add('hide');
+  await startSession();
+ }catch(error){msg.textContent='Şifre kaydedilemedi: '+(error.message||'Lütfen tekrar deneyin.')}
+}
 async function startSession(){
  await ensureSupabaseClient();
  const {data:{session}}=await supabaseClient.auth.getSession();
