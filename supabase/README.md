@@ -22,3 +22,26 @@ The application uses Supabase project ref `rcznuwejtkwgdruegspi`. The live datab
 5. Verify RLS and application reads/writes after each migration.
 
 The teacher dashboard's JSON backup export is intended as an additional application-level backup. Store exported files securely because they contain student information.
+
+## Student and parent account setup
+
+The teacher panel can link existing Auth accounts to student records. It does not create Auth users or set passwords from the browser.
+
+1. In Supabase Dashboard, open **Authentication → Users** and invite/create the student or parent user using the institution's approved process.
+2. Copy that Auth user's UUID.
+3. In **Table Editor → public.profiles**, insert a row with:
+   - `id`: the exact Auth user UUID
+   - `full_name`: the display name
+   - `role`: exactly `student` or `parent`
+   - `created_at`: leave the default
+4. Sign in to the site with the teacher account and use **Öğrenciler → Öğrenci ve veli hesaplarını eşleştir**.
+5. Link a student profile to the matching student. Link a parent profile to one or more student records as appropriate.
+
+Important safeguards:
+
+- Never change the teacher profile's role as part of account setup.
+- Never place a Supabase service-role key in GitHub Pages or browser JavaScript.
+- Never store or share passwords in `profiles` or student records. Use Supabase Auth invitations/password-reset flows.
+- A profile row must reference an existing Auth user UUID; do not invent UUIDs.
+- The student account link is stored in `students.auth_user_id`; parent links are stored in `parent_student`.
+- Do not execute the historical `schema.sql` against the live project to create these records.
