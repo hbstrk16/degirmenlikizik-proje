@@ -50,6 +50,7 @@ This checklist is for the live Supabase project after the teacher has provisione
 
 - [ ] A student account cannot read another student's record by changing a URL, DOM value, or query parameter.
 - [ ] A parent cannot read a student who is not linked to that parent.
+- [ ] Student and parent accounts cannot SELECT legacy `values_records`; teacher access and JSON backup remain available.
 - [ ] A parent cannot write to `parent_student`, `students`, or education tables.
 - [ ] A student cannot write to `students`, `parent_student`, or education tables.
 - [ ] An authenticated account without a valid `profiles` row cannot enter any portal.
