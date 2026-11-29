@@ -68,6 +68,10 @@ A read-only inspection of the live database confirmed that every public base tab
 
 The live `private.can_access_student(uuid)` function is currently SECURITY DEFINER, STABLE, owned by `postgres`, and configured with an empty search path. Its current ACL denies EXECUTE to `anon` and grants it to `authenticated`. The prepared `CREATE OR REPLACE FUNCTION` migration keeps the existing signature, so PostgreSQL preserves the function's existing owner and privileges; review those again after any future replacement.
 
-One legacy-data observation: `values_records` still has a linked-student/parent SELECT policy through `private.can_access_student(student_id)`, even though the current student and parent portal code does not query or display that table. Its rows are retained and the teacher backup still exports them. If the intended policy is that legacy values-education records must be teacher-only, prepare and review a separate policy migration before changing that access. No policy was changed during this audit.
+One legacy-data observation: `values_records` still has a linked-student/parent SELECT policy through `private.can_access_student(student_id)`, even though the current student and parent portal code does not query or display that table. Its rows are retained and the teacher backup still exports them. The prepared migration `migrations/202611300002_restrict_legacy_values_records_to_teacher.sql` replaces that SELECT policy with a teacher-only policy. It preserves every existing row and keeps teacher backup access. This migration is repository-only and has not been applied to the live database.
 
 The audit used read-only catalog queries only. No live tables, policies, functions, or records were modified.
+
+## Prepared legacy-record access migration
+
+`migrations/202611300002_restrict_legacy_values_records_to_teacher.sql` removes linked student/parent SELECT access to the retired `values_records` section and grants SELECT to teachers only. It does not delete or modify records. The teacher's JSON backup continues to include this historical table. This migration is prepared in the branch only; it has **not** been applied to the live database.
