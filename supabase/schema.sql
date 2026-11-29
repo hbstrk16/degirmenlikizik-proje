@@ -1,5 +1,10 @@
--- Değirmenlikızık Proje: Supabase başlangıç şeması
--- Bu dosyayı Supabase SQL Editor içinde, yalnızca bir kez çalıştırın.
+-- ESKİ / TARİHSEL BAŞLANGIÇ ŞEMASI — CANLI PROJEDE ÇALIŞTIRMAYIN.
+-- Bu dosya ilk kurulum taslağıdır ve canlı Supabase şemasının güncel halini yansıtmaz.
+-- Canlı projede attendance_records, exam_targets, exam_target_snapshots,
+-- saturday_lesson_ratings, exam_comparison_groups ve ek sütunlar gibi
+-- sonradan eklenmiş yapılar bulunur. Bu dosyayı yeniden çalıştırmak mevcut
+-- tabloları güncellemez ve eksik şema oluşturabilir. Veri kaybı olmaması için
+-- canlı veritabanı değişiklikleri kontrollü, eklemeli migration'larla yapılmalıdır.
 -- İlk öğretmen hesabı, Auth kullanıcısı oluşturulduktan sonra ayrı bir
 -- yönetici sorgusuyla eklenecektir. Herkese açık öğretmen kaydı YOKTUR.
 
