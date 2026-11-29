@@ -987,7 +987,25 @@ async function teacherLogin(){const email=$('person').value.trim(),password=$('t
 async function requestTeacherPasswordReset(){const email=$('person').value.trim(),msg=$('authmsg');if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent='Şifre belirleme bağlantısı için önce e-posta adresinizi yazın.';$('person').focus();return}try{await ensureSupabaseClient();const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;msg.textContent='Eğer bu adres bir öğretmen hesabına aitse şifre belirleme bağlantısı gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.'}catch(error){msg.textContent='Bağlantı gönderilemedi: '+(error.message||'Lütfen tekrar deneyin.')}}
 function showTeacherPasswordRecovery(){ $('login').classList.add('hide');$('app').classList.add('hide');$('passwordRecovery').classList.remove('hide'); }
 async function saveTeacherPassword(){const password=$('newTeacherPassword').value,confirm=$('confirmTeacherPassword').value,msg=$('passwordRecoveryMsg');if(password.length<8){msg.textContent='Şifreniz en az 8 karakter olmalıdır.';return}if(password!==confirm){msg.textContent='Şifreler birbiriyle eşleşmiyor.';return}try{await ensureSupabaseClient();const {data:{session}}=await supabaseClient.auth.getSession();if(!session)throw new Error('Şifre belirleme oturumu bulunamadı. E-postadaki bağlantıyı yeniden açın.');const {data:profile,error:profileError}=await supabaseClient.from('profiles').select('role').eq('id',session.user.id).maybeSingle();if(profileError)throw profileError;if(profile?.role!=='teacher'){await supabaseClient.auth.signOut();throw new Error('Bu şifre belirleme alanı yalnızca öğretmen hesabı içindir.')}const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;msg.textContent='Şifreniz kaydedildi. Öğretmen paneli açılıyor...';$('passwordRecovery').classList.add('hide');await startSession()}catch(error){msg.textContent='Şifre kaydedilemedi: '+(error.message||'Lütfen tekrar deneyin.')}}
-async function startSession(){await ensureSupabaseClient();const {data:{session}}=await supabaseClient.auth.getSession();if(!session)return;const {data:profile,error}=await supabaseClient.from('profiles').select('full_name,role').eq('id',session.user.id).maybeSingle();if(error||!profile){$('authmsg').textContent='Hesap profili bulunamadı. Öğretmen yetkilendirmesini kontrol etmeliyiz.';return}if(profile.role!=='teacher'){await supabaseClient.auth.signOut();currentProfile=null;$('app').classList.add('hide');$('login').classList.remove('hide');$('authmsg').textContent='Sistem şu anda yalnızca öğretmen girişine açıktır. Veli ve öğrenci girişleri geçici olarak kapalıdır.';return}currentProfile=profile;$('login').classList.add('hide');$('app').classList.remove('hide');$('hello').textContent='Merhaba, '+profile.full_name;$('rolelabel').textContent=profile.role.toLocaleUpperCase('tr-TR')+' PANELİ';if(profile.role==='student'){await renderStudentPortal(session.user.id);return}if(profile.role==='parent'){await renderParentPortal(session.user.id);return}if(profile.role!=='teacher'){$('app').innerHTML='<div class="card"><h2>Hesap yetkisi</h2><p>Bu hesap için yetkili panel bulunamadı. Yöneticiyle iletişime geçin.</p><button class="secondary" onclick="logout()">Çıkış</button></div>';return}await render()}
+async async function startSession(){
+ await ensureSupabaseClient();
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(!session)return;
+ const {data:profile,error}=await supabaseClient.from('profiles').select('full_name,role').eq('id',session.user.id).maybeSingle();
+ if(error||!profile){$('authmsg').textContent='Hesap profili bulunamadı. Öğretmeninizle veya sistem yöneticisiyle iletişime geçin.';return}
+ const role=String(profile.role||'').toLowerCase();
+ if(!['teacher','student','parent'].includes(role)){
+  await supabaseClient.auth.signOut();currentProfile=null;$('app').classList.add('hide');$('login').classList.remove('hide');
+  $('authmsg').textContent='Bu hesap için tanımlı bir panel bulunamadı. Öğretmeninizle iletişime geçin.';return;
+ }
+ currentProfile={...profile,role};
+ $('login').classList.add('hide');$('app').classList.remove('hide');
+ $('hello').textContent='Merhaba, '+(profile.full_name||'');
+ $('rolelabel').textContent=role.toLocaleUpperCase('tr-TR')+' PANELİ';
+ if(role==='student'){await renderStudentPortal(session.user.id);return}
+ if(role==='parent'){await renderParentPortal(session.user.id);return}
+ await render();
+}
 async function renderStudentPortal(userId){
  const app=$('app');
  app.innerHTML='<div class="roleline"><div><div class="eyebrow">ÖĞRENCİ PANELİ</div><h1 id="studentPortalName">Öğrenci ekranı</h1></div><button class="secondary" onclick="logout()">Çıkış</button></div><div id="studentPortalBody"><div class="card"><p class="muted">Öğrenci bilgileriniz yükleniyor...</p></div></div>';
@@ -1080,9 +1098,31 @@ async function loadParentChild(studentId){
 }
 function printParentPortalReport(){
  const content=$('parentWeeklyReport');if(!content){alert('Önce haftalık raporun yüklenmesini bekleyin.');return}
- const win=window.open('','_blank');if(!win){alert('Yazdırma penceresi açılamadı. Tarayıcı açılır pencere iznini kontrol edin.');return}
- win.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Haftalık Veli Raporu</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#243247;margin:0;padding:8mm;background:#fff}.report-head{background:#142d4e;color:#fff;padding:18px;border-bottom:5px solid #7b2942;border-radius:8px}.report-brand{font-size:12px;font-weight:bold;letter-spacing:1.3px}.report-brand small{display:block;color:#dce5ef;font-size:8px;margin-top:4px}.report-tag{font-size:9px;color:#f1cbd5;margin-top:15px;letter-spacing:1.5px}.report-head h2{font-size:22px;margin:7px 0}.report-head p{font-size:10px;color:#e0e7ef}.report-overview{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}.report-metric{border:1px solid #e1e6ed;border-top:3px solid #7b2942;padding:8px}.report-metric small{display:block;font-size:9px;color:#64748b}.report-metric b{display:block;font-size:18px;color:#142d4e;margin-top:3px}.report-section{border:1px solid #e1e6ed;padding:9px;margin:8px 0;border-radius:6px;break-inside:avoid}.report-section h3{font-size:11px;color:#142d4e;margin:0 0 6px;border-bottom:1px solid #e5eaf0;padding-bottom:5px}.report-section .entry{font-size:9px;padding:4px 5px;border-bottom:1px solid #edf0f4}.report-section .entry small{font-size:8px;color:#64748b}.report-empty{font-size:9px;color:#64748b}.report-footer{font-size:9px;text-align:center;margin-top:10px}.report-footer>div{display:flex;justify-content:space-between;margin:18px 12px 10px}.report-footer>div span{width:35%;border-top:1px solid #9aa7b7;padding-top:5px}@page{size:A4 portrait;margin:7mm}@media print{body{padding:0}.report-head,.report-section,.report-overview{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>'+content.innerHTML+'</body></html>');
- win.document.close();win.focus();setTimeout(()=>win.print(),350);
+ const styles=`*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html,body{margin:0;padding:0;background:#fff;font-family:Arial,sans-serif;color:#243247;line-height:1.45}
+ #parentWeeklyReport{width:100%;max-width:100%;margin:0 auto;padding:0;background:#fff}
+ .report-head{background:#142d4e;color:#fff;padding:20px 22px;border-bottom:5px solid #7b2942;border-radius:9px}
+ .report-brand{font-size:12px;font-weight:800;letter-spacing:1.3px}
+ .report-brand small{display:block;color:#dce5ef;font-size:8px;margin-top:4px}
+ .report-tag{font-size:9px;color:#f1cbd5;margin-top:15px;letter-spacing:1.5px}
+ .report-head h2{font-size:23px;line-height:1.25;margin:8px 0}
+ .report-head p{font-size:10px;color:#e0e7ef;margin:0}
+ .report-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+ .report-metric{border:1px solid #e1e6ed;border-top:3px solid #7b2942;padding:10px;border-radius:7px}
+ .report-metric small{display:block;font-size:9px;color:#64748b}
+ .report-metric b{display:block;font-size:19px;color:#142d4e;margin-top:3px}
+ .report-section{border:1px solid #e1e6ed;padding:11px 12px;margin:9px 0;border-radius:7px;break-inside:auto;page-break-inside:auto}
+ .report-section h3{font-size:12px;color:#142d4e;margin:0 0 7px;border-bottom:1px solid #e5eaf0;padding-bottom:6px;break-after:avoid}
+ .report-section .entry{font-size:10px;padding:7px 5px;border-bottom:1px solid #edf0f4;break-inside:avoid}
+ .report-section .entry small{display:block;font-size:9px;color:#64748b;line-height:1.4;margin-top:3px}
+ .report-empty{font-size:9px;color:#64748b}
+ .report-footer{font-size:9px;text-align:center;margin-top:12px;break-inside:avoid}
+ .report-footer>div{display:flex;justify-content:space-between;margin:20px 12px 12px}
+ .report-footer>div span{width:35%;border-top:1px solid #9aa7b7;padding-top:5px}
+ @media(max-width:560px){.report-head{padding:17px}.report-section{padding:9px}.report-section .entry{font-size:9px}}
+ @page{size:A4 portrait;margin:8mm}
+ @media print{html,body{width:100%;background:#fff}#parentWeeklyReport{padding:0}.report-head,.report-metric{break-inside:avoid;page-break-inside:avoid}.report-section{break-inside:auto;page-break-inside:auto}.report-section h3{break-after:avoid;page-break-after:avoid}.report-section .entry{break-inside:avoid;page-break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
+ launchReportPrint('Haftalık Veli Raporu',styles,content.innerHTML);
 }
 
 async function refreshSystemData(){
