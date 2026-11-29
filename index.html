@@ -943,9 +943,9 @@ function renderDailyCompletion(){
 }
 function renderTeacherChecks(){
  const box=$('teacherChecks');if(!box)return;
- const since=new Date();since.setDate(since.getDate()-6);const cutoff=since.toISOString().slice(0,10);
- const missing=cache.students.map(s=>{const records=cache.work.filter(w=>w.student_id===s.id&&(w.recorded_on||'')>=cutoff);return {s,records};}).filter(x=>!x.records.length);
- const incomplete=cache.work.filter(w=>(w.recorded_on||'')>=cutoff&&(Number(w.total_questions||0)!==Number(w.correct||0)+Number(w.wrong||0)+Number(w.blank||0)||w.status==='Eksik'||w.status==='Yapılmadı'));
+ const since=new Date();since.setDate(since.getDate()-6);const cutoff=localDateString(since);
+ const missing=cache.students.map(s=>{const records=cache.work.filter(w=>w.student_id===s.id&&(w.recorded_on||'')>=cutoff&&hasStudyData(w)&&isReportableEtutRecord(w));return {s,records};}).filter(x=>!x.records.length);
+ const incomplete=cache.work.filter(w=>(w.recorded_on||'')>=cutoff&&hasStudyData(w)&&isReportableEtutRecord(w)&&(Number(w.total_questions||0)!==Number(w.correct||0)+Number(w.wrong||0)+Number(w.blank||0)||w.status==='Eksik'||w.status==='Yapılmadı'));
  const noExam=cache.students.filter(s=>!cache.exams.some(e=>e.student_id===s.id));
  let html='<div class="stats"><div class="stat"><small>Çalışma kaydı olmayan</small><strong>'+missing.length+'</strong><small>Son 7 gün</small></div><div class="stat"><small>Kontrol gerektiren kayıt</small><strong>'+incomplete.length+'</strong><small>Eksik soru dağılımı / durum</small></div><div class="stat"><small>Deneme kaydı olmayan</small><strong>'+noExam.length+'</strong><small>Henüz deneme girilmemiş</small></div></div>';
  html+='<h3>Çalışma kaydı beklenen öğrenciler</h3>'+(missing.length?missing.map(x=>row(x.s.full_name,'Son 7 günde çalışma kaydı yok','Takip gerekli')).join(''):'<p class="muted">Tüm öğrenciler için son 7 günde çalışma kaydı var.</p>');
@@ -1592,7 +1592,7 @@ function validateReportData(work=[],exams=[]){
 function dailyReportData(){
  const date=$('dailyReportDate').value;if(!date){alert('Rapor tarihi seçin.');return null}
  const students=cache.students.slice().sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'tr'));
- const work=cache.work.filter(x=>String(x.recorded_on||'').slice(0,10)===date&&hasStudyData(x));
+ const work=cache.work.filter(x=>String(x.recorded_on||'').slice(0,10)===date&&hasStudyData(x)&&isReportableEtutRecord(x));
  const attendance=cache.attendance.filter(x=>String(x.attendance_date||'').slice(0,10)===date);
  const books=cache.books.filter(x=>String(x.recorded_on||'').slice(0,10)===date);
  const sum=(rows,key)=>rows.reduce((n,x)=>n+Number(x[key]||0),0);
