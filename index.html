@@ -824,49 +824,56 @@ function renderExamAnalysis(){
  const chosen=select.value;
  const students=chosen==='all'?cache.students:cache.students.filter(s=>s.id===chosen);
  const exams=cache.exams.filter(e=>chosen==='all'||e.student_id===chosen);
- const sorted=[...exams].sort((a,b)=>new Date(a.exam_date||a.created_at||0)-new Date(b.exam_date||b.created_at||0));
- const nets=sorted.map(e=>Number(e.net)||0);
+ const subjectDefs=[['Türkçe','turkish_net'],['Matematik','math_net'],['Fen Bilimleri','science_net'],['İnkılap','revolution_net'],['Din Kültürü','religion_net'],['İngilizce','english_net']];
+ const subjectValue=(e,key)=>{const v=e?.[key];return v===null||v===undefined||v===''?null:Number(v)};
+ const totalNet=e=>{
+  const stored=e?.total_net??e?.net;
+  if(stored!==null&&stored!==undefined&&stored!==''&&Number.isFinite(Number(stored)))return Number(stored);
+  return subjectDefs.reduce((sum,[,key])=>sum+(subjectValue(e,key)??0),0);
+ };
+ const examName=e=>String(e.exam_name||e.name||'Deneme');
+ const examDate=e=>String(e.exam_date||e.created_at||'').slice(0,10);
+ const sorted=[...exams].sort((a,b)=>examDate(a).localeCompare(examDate(b))||String(a.created_at||'').localeCompare(String(b.created_at||'')));
+ const nets=sorted.map(totalNet);
  const avg=nets.length?nets.reduce((a,b)=>a+b,0)/nets.length:0;
  const best=nets.length?Math.max(...nets):0;
  const latestByStudent=students.map(s=>{
   const list=sorted.filter(e=>e.student_id===s.id);
   const latest=list[list.length-1],previous=list[list.length-2];
-  return {s,list,latest,previous,delta:latest&&previous?Number(latest.net)-Number(previous.net):null};
- }).sort((a,b)=>(Number(b.latest?.net)||-1)-(Number(a.latest?.net)||-1));
+  return {s,list,latest,previous,delta:latest&&previous?totalNet(latest)-totalNet(previous):null};
+ }).sort((a,b)=>(b.latest?totalNet(b.latest):-Infinity)-(a.latest?totalNet(a.latest):-Infinity));
  $('examAnalysisSummary').innerHTML='<div class="stat"><span class="muted">Kayıtlı deneme</span><strong>'+exams.length+'</strong><small>Seçili kapsam</small></div><div class="stat"><span class="muted">Ortalama net</span><strong>'+avg.toFixed(2).replace('.',',')+'</strong><small>Deneme kayıt ortalaması</small></div><div class="stat"><span class="muted">En yüksek net</span><strong>'+best.toFixed(2).replace('.',',')+'</strong><small>Kaydedilen sonuçlar</small></div>';
- $('examRanking').innerHTML=latestByStudent.map((x,i)=>{const delta=x.delta===null? 'İlk deneme kaydı':(x.delta>0?'+':'')+x.delta.toFixed(2).replace('.',',')+' net önceki denemeye göre';return row((i+1)+'. '+x.s.full_name,x.latest?x.latest.name+' • '+x.list.length+' deneme':'Henüz deneme kaydı yok',x.latest?Number(x.latest.net).toFixed(2).replace('.',',')+' net • '+delta:'Kayıt bekleniyor')}).join('')||'<p class="muted">Öğrenci bulunamadı.</p>';
- $('examTrend').innerHTML=sorted.length?sorted.slice().reverse().map(e=>row(e.student+' • '+e.name,(e.exam_date||e.created_at)?new Date(String(e.exam_date||e.created_at).slice(0,10)+'T12:00:00').toLocaleDateString('tr-TR'):'Tarih yok',Number(e.net).toFixed(2).replace('.',',')+' net')).join(''):'<p class="muted">Henüz deneme sonucu girilmedi.</p>';
+ $('examRanking').innerHTML=latestByStudent.map((x,i)=>{const delta=x.delta===null?'İlk deneme kaydı':(x.delta>0?'+':'')+x.delta.toFixed(2).replace('.',',')+' net önceki denemeye göre';return row((i+1)+'. '+x.s.full_name,x.latest?examName(x.latest)+' • '+x.list.length+' deneme':'Henüz deneme kaydı yok',x.latest?totalNet(x.latest).toFixed(2).replace('.',',')+' net • '+delta:'Kayıt bekleniyor')}).join('')||'<p class="muted">Öğrenci bulunamadı.</p>';
+ const studentById=new Map(cache.students.map(s=>[s.id,s]));
+ $('examTrend').innerHTML=sorted.length?sorted.slice().reverse().map(e=>{const st=studentById.get(e.student_id);return row(st?.full_name||'Öğrenci kaydı bulunamadı',examName(e)+' • '+(examDate(e)?new Date(examDate(e)+'T12:00:00').toLocaleDateString('tr-TR'):'Tarih yok'),totalNet(e).toFixed(2).replace('.',',')+' net')}).join(''):'<p class="muted">Henüz deneme sonucu girilmedi.</p>';
  const chartItems=chosen==='all'?[]:sorted.filter(e=>e.student_id===chosen).slice(-10);
  if(chosen==='all'){$('examTrendChart').innerHTML='<p class="muted">Öğrenci bazlı gelişim grafiği için yukarıdan bir öğrenci seçin.</p>';}
  else if(chartItems.length<2){$('examTrendChart').innerHTML='<p class="muted">Grafiği oluşturmak için aynı öğrenciye ait en az 2 deneme kaydı gerekli.</p>';}
  else{
-  const vals=chartItems.map(e=>Number(e.net)||0),max=Math.max(90,...vals),min=0,w=640,h=210,left=42,right=16,top=18,bottom=38;
+  const vals=chartItems.map(totalNet),max=Math.max(90,...vals),min=0,w=640,h=210,left=42,right=16,top=18,bottom=38;
   const pts=vals.map((v,i)=>({x:left+i*(w-left-right)/(vals.length-1),y:top+(max-v)/(max-min)*(h-top-bottom)}));
   const poly=pts.map(p=>p.x+','+p.y).join(' ');
   const labels=chartItems.map((e,i)=>'<text x="'+pts[i].x+'" y="'+(h-12)+'" text-anchor="middle" font-size="10" fill="#718096">'+(i+1)+'.</text>').join('');
   const dots=pts.map((p,i)=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#7b2942"/><text x="'+p.x+'" y="'+(p.y-10)+'" text-anchor="middle" font-size="10" fill="#142d4e">'+vals[i].toFixed(1)+'</text>').join('');
   $('examTrendChart').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Deneme net gelişim grafiği" style="width:100%;height:auto"><line x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+(h-bottom)+'" stroke="#cbd5e0"/><line x1="'+left+'" y1="'+(h-bottom)+'" x2="'+(w-right)+'" y2="'+(h-bottom)+'" stroke="#cbd5e0"/><polyline points="'+poly+'" fill="none" stroke="#7b2942" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg><p class="muted">Noktalar soldan sağa eski denemeden yeni denemeye sıralanır. Etiketler deneme sırasını gösterir.</p>';
  }
- const subjects=[['Türkçe','turkish_net'],['Matematik','math_net'],['Fen Bilimleri','science_net'],['İnkılap','revolution_net'],['Din Kültürü','religion_net'],['İngilizce','english_net']];
- $('examSubjectAnalysis').innerHTML=subjects.map(([label,key])=>{const vals=exams.filter(e=>e[key]!==null&&e[key]!==undefined).map(e=>Number(e[key]));const mean=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;const latest=sorted.slice().reverse().find(e=>e[key]!==null&&e[key]!==undefined);return row(label,latest?'Son kayıt: '+Number(latest[key]).toFixed(2).replace('.',',')+' net':'Ders verisi henüz yok',mean===null?'Ortalama bekleniyor':'Ortalama: '+mean.toFixed(2).replace('.',',')+' net')}).join('');
-  const changeRows=[];
- const compareStudents=chosen==='all'?students:students;
- compareStudents.forEach(s=>{
+ $('examSubjectAnalysis').innerHTML=subjectDefs.map(([label,key])=>{const vals=exams.map(e=>subjectValue(e,key)).filter(v=>v!==null&&Number.isFinite(v));const mean=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;const latest=sorted.slice().reverse().find(e=>subjectValue(e,key)!==null&&Number.isFinite(subjectValue(e,key)));return row(label,latest?'Son kayıt: '+subjectValue(latest,key).toFixed(2).replace('.',',')+' net':'Ders verisi henüz yok',mean===null?'Ortalama bekleniyor':'Ortalama: '+mean.toFixed(2).replace('.',',')+' net')}).join('');
+ const changeRows=[];
+ students.forEach(s=>{
   const list=sorted.filter(e=>e.student_id===s.id);
   if(list.length<2){changeRows.push(row(s.full_name,'Ders bazında karşılaştırma için en az 2 deneme gerekli','Veri bekleniyor'));return;}
   const prev=list[list.length-2],last=list[list.length-1];
-  const diffs=subjects.map(([label,key])=>{
-   const a=Number(prev[key]),b=Number(last[key]);
-   if(prev[key]===null||prev[key]===undefined||last[key]===null||last[key]===undefined||!Number.isFinite(a)||!Number.isFinite(b))return null;
+  const diffs=subjectDefs.map(([label,key])=>{
+   const a=subjectValue(prev,key),b=subjectValue(last,key);
+   if(a===null||b===null||!Number.isFinite(a)||!Number.isFinite(b))return null;
    const d=b-a,sign=d>0?'+':'';
    return label+': '+sign+d.toFixed(2).replace('.',',');
   }).filter(Boolean);
-  const positive=subjects.filter(([label,key])=>prev[key]!=null&&last[key]!=null&&Number(last[key])>Number(prev[key])).length;
-  const negative=subjects.filter(([label,key])=>prev[key]!=null&&last[key]!=null&&Number(last[key])<Number(prev[key])).length;
-  changeRows.push(row(s.full_name,'Son iki deneme: '+(prev.name||'Önceki')+' → '+(last.name||'Son')+' • '+positive+' ders yükseldi, '+negative+' ders geriledi',diffs.length?diffs.join(' • '):'Ders netleri girilmemiş'));
+  const positive=subjectDefs.filter(([,key])=>subjectValue(prev,key)!==null&&subjectValue(last,key)!==null&&subjectValue(last,key)>subjectValue(prev,key)).length;
+  const negative=subjectDefs.filter(([,key])=>subjectValue(prev,key)!==null&&subjectValue(last,key)!==null&&subjectValue(last,key)<subjectValue(prev,key)).length;
+  changeRows.push(row(s.full_name,'Son iki deneme: '+examName(prev)+' → '+examName(last)+' • '+positive+' ders yükseldi, '+negative+' ders geriledi',diffs.length?diffs.join(' • '):'Ders netleri girilmemiş'));
  });
  $('examSubjectChanges').innerHTML=changeRows.join('')||'<p class="muted">Karşılaştırılacak öğrenci bulunamadı.</p>';
-
 }
 
 function renderTodayPlan(){
