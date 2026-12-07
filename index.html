@@ -1800,7 +1800,7 @@ function makeReport(){
  const metric=(label,value)=>'<div class="report-metric"><small>'+label+'</small><b>'+value+'</b></div>';
  const section=(title,content)=>'<section class="report-section"><h3>'+title+'</h3>'+content+'</section>';
  const html='<div class="report-head"><div class="report-brand">DEĞİRMENLİKIZIK PROJE <small>EĞİTİM VE GELİŞİM TAKİP SİSTEMİ</small></div><div class="report-tag">ÖĞRENCİ GELİŞİM KARNESİ</div><h2>'+safe(student?.full_name||'')+'</h2><p>'+safe(student?.grade||'')+' • Rapor dönemi: '+from+' – '+to+'</p></div>'+
- '<div class="report-overview">'+metric('ETÜT KAYDI',work.length)+metric('ETÜT NETİ',wn.toFixed(2).replace('.',','))+metric('DENEME SAYISI',exams.length)+metric('DENEME NETİ',en.toFixed(2).replace('.',','))+metric('OKUMA KAYDI',books.length)+metric('DEVAM KAYDI',attendance.length)+'</div>'+
+ '<div class="report-overview">'+metric('ETÜT KAYDI',work.length)+metric('ETÜT NETİ',wn.toFixed(2).replace('.',','))+metric('DENEME SAYISI',exams.length)+metric('DENEME NETİ',en.toFixed(2).replace('.',','))+metric('OKUMA KAYDI',books.length)+metric('DERS DİNLEME ORT.',ratingAverage===null?'—':ratingAverage.toFixed(1).replace('.',',')+'/10')+metric('DEVAM KAYDI',attendance.length)+'</div>'+
  
  section('DÖNEMİN GELİŞİM ÖZETİ',progressSummary)+
  section('01 · TEST ETÜTÜ TAKİBİ','<div class="report-table-head"><span>Ders / etüt sayısı</span><span>Doğru • Yanlış</span><span>Net</span></div>'+(workRows||'<p class="report-empty">Bu dönemde veri içeren test etütü kaydı bulunmuyor.</p>')+'<p class="report-note">Yalnızca veri içeren, programlı test etütleri hesaba katılmıştır. Serbest etütler ve boş kayıtlar başarı toplamlarına dahil edilmemiştir. Toplam etüt: '+work.length+' • Toplam doğru: '+wc+' • Toplam yanlış: '+ww+' • Toplam net: '+wn.toFixed(2).replace('.',',')+'</p>')+
@@ -1850,7 +1850,7 @@ function printParentReport(){
  #parentReport .weekly-student-head{font-size:8.5px}
 }@media print{body{margin:0;padding:0;background:#fff}.report-head,.report-section,.report-metric,.report-exam-card,.lesson-rating-card,.report-line{break-inside:avoid;page-break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
  styles+=`@page{size:A4 portrait;margin:9mm}html,body{width:100%;min-height:100%;background:#fff}.report-head{break-after:avoid;page-break-after:avoid}.report-overview{break-inside:avoid;page-break-inside:avoid}.report-section{break-inside:auto;page-break-inside:auto}.report-section h3,.report-table-head{break-after:avoid;page-break-after:avoid}.report-line,.report-exam-card,.lesson-rating-card,.report-footer{break-inside:avoid;page-break-inside:avoid}.report-footer{margin-top:14px}.report-note{orphans:2;widows:2}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
- launchReportPrint('Öğrenci Gelişim Raporu',styles,content.innerHTML);
+ const isGroupReport=($('reportScope')?.value||'group')==='group';\n styles=styles.replace(/A4 portrait/g,isGroupReport?'A4 landscape':'A4 portrait');\n launchReportPrint(isGroupReport?'Grup Değerlendirme Raporu':'Öğrenci Gelişim Karnesi',styles,content.innerHTML);
 }
 
 function openStudentDetail(id){
