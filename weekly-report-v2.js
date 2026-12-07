@@ -491,14 +491,27 @@
     if (!report) return;
     const html = report.html_snapshot || studentHtml(report.report_payload,report.teacher_evaluation,report.next_week_goal);
     const node = document.getElementById('w2-group-summary');
-    node.innerHTML = '<div class="w2-preview">'+html+'</div><button type="button" class="secondary" id="w2-close-preview">Önizlemeyi kapat</button>';
+    node.innerHTML = '<div class="w2-preview">'+html+'</div><div class="w2-actions"><button type="button" id="w2-print-student">Öğrenci raporunu yazdır / PDF</button><button type="button" class="secondary" id="w2-close-preview">Önizlemeyi kapat</button></div>';
+    document.getElementById('w2-print-student').addEventListener('click',()=>printHtml('Haftalık Öğrenci Raporu',html));
     document.getElementById('w2-close-preview').addEventListener('click',()=>render());
   };
   const printHtml = (title, body) => {
-    const win = window.open('', '_blank');
-    if (!win) { setNotice('Yazdırma penceresi tarayıcı tarafından engellendi. Açılır pencereye izin verin.','error'); return; }
-    win.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font:13px Arial,sans-serif;color:#203044;margin:24px}h2{color:#1b3552}h3{margin-top:20px;color:#28415e}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:7px;text-align:left;font-size:11px}header{border-bottom:2px solid #b7a078;padding-bottom:12px;margin-bottom:18px}@media print{body{margin:12mm}}</style></head><body>'+body+'</body></html>');
-    win.document.close(); win.focus(); setTimeout(()=>win.print(),300);
+    const existing = document.getElementById('w2-print-overlay');
+    if (existing) existing.remove();
+    const style = document.createElement('style');
+    style.id = 'w2-print-overlay-style';
+    style.textContent = '#w2-print-overlay{position:fixed;inset:0;z-index:99999;overflow:auto;background:#f1f3f6;padding:14px;color:#203044;font:13px Arial,sans-serif}#w2-print-overlay .w2-print-toolbar{position:sticky;top:0;display:flex;gap:8px;justify-content:flex-end;background:#fff;padding:10px;border:1px solid #dce2e9;border-radius:10px;margin:0 auto 12px;max-width:980px}#w2-print-overlay .w2-print-toolbar button{border:0;border-radius:8px;padding:10px 14px;background:#233d5a;color:#fff;font-weight:700}#w2-print-overlay .w2-print-content{max-width:980px;margin:0 auto;background:#fff;padding:24px;border:1px solid #e1e6ec}#w2-print-overlay table{width:100%;border-collapse:collapse}#w2-print-overlay td,#w2-print-overlay th{border-bottom:1px solid #ddd;padding:7px;text-align:left;font-size:11px}#w2-print-overlay h2{color:#1b3552}#w2-print-overlay h3{margin-top:20px;color:#28415e}#w2-print-overlay header{border-bottom:2px solid #b7a078;padding-bottom:12px;margin-bottom:18px}@page{size:A4 portrait;margin:10mm}@media print{body>*:not(#w2-print-overlay){display:none!important}#w2-print-overlay{position:static!important;inset:auto!important;overflow:visible!important;background:#fff!important;padding:0!important}#w2-print-overlay .w2-print-toolbar{display:none!important}#w2-print-overlay .w2-print-content{max-width:none!important;border:0!important;padding:0!important}#w2-print-overlay *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+    document.getElementById('w2-print-overlay-style')?.remove();
+    document.head.appendChild(style);
+    const overlay = document.createElement('div');
+    overlay.id = 'w2-print-overlay';
+    overlay.innerHTML = '<div class="w2-print-toolbar"><button type="button" id="w2-print-now">Yazdır / PDF kaydet</button><button type="button" id="w2-print-close">Kapat</button></div><main class="w2-print-content">'+body+'</main>';
+    document.body.appendChild(overlay);
+    const cleanup = () => { overlay.remove(); style.remove(); window.removeEventListener('afterprint',cleanup); };
+    document.getElementById('w2-print-close').addEventListener('click',cleanup);
+    document.getElementById('w2-print-now').addEventListener('click',()=>window.print());
+    window.addEventListener('afterprint',cleanup,{once:true});
+    setNotice('Rapor önizlemesi açıldı. PDF almak için “Yazdır / PDF kaydet” düğmesine dokunun.','success');
   };
   const printGroupReport = () => {
     if (!state.group?.html_snapshot) { setNotice('Önce grup raporunu oluşturun.','error'); return; }
