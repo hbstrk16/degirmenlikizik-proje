@@ -146,16 +146,15 @@
         </header>
         <div id="w2-notice" role="status" hidden></div>
         <div class="w2-actions">
-          <button type="button" id="w2-generate">Haftalık raporları oluştur / yenile</button>
-          <button type="button" class="secondary" id="w2-save">Değerlendirmeleri kaydet</button>
-          <button type="button" id="w2-approve">Öğretmen onayı ver</button>
+          <button type="button" id="w2-generate">Raporları otomatik hazırla</button>
+          <button type="button" id="w2-approve">Kontrol et ve onayla</button>
           <button type="button" class="secondary" id="w2-print-group">Grup raporunu yazdır / PDF</button>
         </div>
         <div class="w2-stats" id="w2-stats"></div>
         <div class="w2-columns">
           <section class="w2-card">
             <h3>Öğrenci bazlı haftalık değerlendirme</h3>
-            <p class="w2-small">Her öğrenci için öğretmen görüşü ve gelecek hafta hedefi girilmelidir. Raporlar otomatik olarak kaydedilmez; önce taslak oluşturulur, ardından öğretmen kontrolünden geçer.</p>
+            <p class="w2-small">Değerlendirme ve gelecek hafta hedefi sistem tarafından otomatik hazırlanır. Yalnızca gerekli gördüğünüz öğrencilerde metni düzenleyin; ardından tek tuşla onaylayın.</p>
             <div id="w2-students"><p class="w2-small">Rapor dönemi yükleniyor…</p></div>
           </section>
           <aside>
@@ -182,7 +181,6 @@
         </section>
       </div>`;
     document.getElementById('w2-generate').addEventListener('click', generateReports);
-    document.getElementById('w2-save').addEventListener('click', saveEvaluations);
     document.getElementById('w2-approve').addEventListener('click', approveReports);
     document.getElementById('w2-print-group').addEventListener('click', printGroupReport);
     document.getElementById('w2-students').addEventListener('click', event => {
@@ -251,6 +249,21 @@
       reading: { count:books.length, items:books.map(x => ({ title:x.title || 'Kitap', progress:x.progress || 'Sayfa bilgisi girilmedi', status:x.status || 'Belirtilmedi', date:dateOnly(x.recorded_on || x.created_at) })) },
       attendance: { count:attendance.length, absent:attendance.filter(x => ['Tam gün devamsız','Yarım gün devamsız'].includes(x.status)).length, late:attendance.filter(x => x.status === 'Geç geldi').length, items:attendance.map(x => ({ date:dateOnly(x.attendance_date), status:x.status, note:x.note || '' })) }
     };
+  };
+  const autoEvaluation = payload => {
+    const study = payload.study || {}, exams = payload.exams || {}, reading = payload.reading || {}, attendance = payload.attendance || {};
+    const parts = [];
+    parts.push('Bu hafta ' + study.sessions + ' etüt tamamladı; ' + study.correct + ' doğru, ' + study.wrong + ' yanlış ve ' + fmt(study.net) + ' net elde etti.');
+    parts.push(exams.count ? exams.count + ' deneme kaydı bulundu' + (exams.change === null ? '.' : '; önceki denemeye göre ' + (exams.change > 0 ? '+' : '') + fmt(exams.change) + ' net değişim gösterdi.') : 'Bu hafta deneme kaydı bulunmuyor.');
+    parts.push(reading.count ? reading.count + ' kitap okuma kaydı oluşturdu.' : 'Bu hafta kitap okuma kaydı bulunmuyor.');
+    parts.push(attendance.absent || attendance.late ? 'Devam takibinde ' + attendance.absent + ' devamsızlık ve ' + attendance.late + ' geç kalma kaydı bulunuyor.' : 'Devam takibinde devamsızlık veya geç kalma kaydı bulunmuyor.');
+    return parts.join(' ');
+  };
+  const autoGoal = payload => {
+    const subjects = (payload.study?.by_subject || []).slice().sort((a,b) => (a.net / Math.max(1,a.sessions)) - (b.net / Math.max(1,b.sessions)));
+    return subjects.length
+      ? 'Öncelikli çalışma alanı: ' + subjects[0].subject + '. Bu derste eksik kazanımlar tekrar edilmeli ve haftalık etüt planındaki soru hedefleri tamamlanmalı.'
+      : 'Gelecek hafta düzenli etütlere katılım sağlanmalı, deneme ve kitap okuma takibi sürdürülmeli.';
   };
   const studentHtml = (payload, evaluation = '', goal = '') => {
     const p = payload, s = p.student, ret = p.permission_return;
@@ -347,8 +360,8 @@
         const old = existing.get(student.id);
         if (old?.status === 'sent') { records.push(old); continue; }
         const payload = buildStudentPayload(student);
-        const oldEval = old?.teacher_evaluation || '';
-        const oldGoal = old?.next_week_goal || '';
+        const oldEval = old?.teacher_evaluation || autoEvaluation(payload);
+        const oldGoal = old?.next_week_goal || autoGoal(payload);
         const { data, error } = await client.from(TABLES.reports).upsert({
           period_id:state.period.id, student_id:student.id, report_payload:payload,
           html_snapshot:studentHtml(payload,oldEval,oldGoal),
@@ -365,7 +378,7 @@
       }, { onConflict:'period_id' }).select('*').single();
       if (groupError) throw groupError;
       state.reports = records; state.group = group;
-      render(); setNotice('Bireysel raporlar ve genel grup raporu oluşturuldu. Öğretmen değerlendirmelerini girip kaydedin.', 'success');
+      render(); setNotice('Raporlar otomatik hazırlandı. İsterseniz öğrenci notlarını düzenleyin; ardından tek tuşla onaylayabilirsiniz.', 'success');
     } catch (error) { console.error(error); setNotice('Raporlar oluşturulamadı: '+error.message,'error'); }
     finally { state.busy = false; }
   };
@@ -405,8 +418,8 @@
       const goal = document.querySelector('[data-goal="'+x.student_id+'"]')?.value?.trim() || x.next_week_goal || '';
       return !evaluation || !goal;
     });
-    if (missing.length) { setNotice(missing.length+' öğrencide öğretmen değerlendirmesi veya gelecek hafta hedefi eksik. Önce kaydedin.','error'); return; }
-    if (!confirm('Bütün öğrenci raporlarını öğretmen onayından geçirmek istiyor musunuz? Bu işlem raporları onaylı duruma alır; veli gönderimi sağlayıcı bağlantıları tamamlanınca yapılır.')) return;
+    if (missing.length) { setNotice('Bazı öğrenciler için otomatik değerlendirme oluşturulamadı. Eksik alanları tamamlayın.','error'); return; }
+    if (!confirm('Otomatik hazırlanan haftalık raporları kontrol edip onaylamak istiyor musunuz? Onay, veli gönderimini yalnızca iletişim ve sağlayıcı ayarları tamamlandıysa başlatır.')) return;
     state.busy = true; setNotice('Raporlar onaylanıyor…');
     try {
       await ensureTeacherSession();
