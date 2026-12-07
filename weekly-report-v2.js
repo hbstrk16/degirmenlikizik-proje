@@ -35,9 +35,15 @@
     if (!value) return '—';
     return new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date(value));
   };
-  const inPeriod = (value, period) => {
-    const day = dateOnly(value);
-    return day >= dateOnly(period.starts_at) && day <= dateOnly(period.ends_at);
+  const inPeriodRecord = (row, dateField, period) => {
+    const day = dateOnly(row?.[dateField] || row?.created_at);
+    const firstDay = dateOnly(period.starts_at), lastDay = dateOnly(period.ends_at);
+    if (day < firstDay || day > lastDay) return false;
+    // Boundary-day records are time-filtered using their creation timestamp,
+    // because the legacy academic tables store the activity date without a time.
+    if (row?.created_at && day === firstDay && new Date(row.created_at) < new Date(period.starts_at)) return false;
+    if (row?.created_at && day === lastDay && new Date(row.created_at) > new Date(period.ends_at)) return false;
+    return true;
   };
   const studentName = id => (cache?.students || []).find(s => s.id === id)?.full_name || 'Öğrenci';
   const reportableEtut = row => {
@@ -105,7 +111,7 @@
       .w2-metrics{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0;font-size:11px;color:#53657a}
       .w2-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
       .w2-fields label,.w2-contact label{display:block;font-size:10px;color:#68788a;font-weight:800;margin-bottom:5px}
-      .w2-fields textarea,.w2-contact input{width:100%;border:1px solid #d6dee7;border-radius:8px;padding:9px;font:inherit;font-size:12px;box-sizing:border-box;background:#fff;color:#1e2d3d}
+      .w2-fields textarea,.w2-fields input,.w2-fields select,.w2-contact input{width:100%;border:1px solid #d6dee7;border-radius:8px;padding:9px;font:inherit;font-size:12px;box-sizing:border-box;background:#fff;color:#1e2d3d}
       .w2-fields textarea{min-height:74px;resize:vertical}
       .w2-contact-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:10px}
       .w2-contact{border-top:1px solid #e9edf2;padding:12px 0}
@@ -171,7 +177,7 @@
           <div id="w2-contacts"><p class="w2-small">İletişim kayıtları yükleniyor…</p></div>
         </section>
         <section class="w2-card">
-          <h3>Rapor geçmişi</h3>
+          <h3>Bu haftanın rapor durumları</h3>
           <div id="w2-history"><p class="w2-small">Henüz rapor oluşturulmadı.</p></div>
         </section>
       </div>`;
@@ -215,10 +221,10 @@
   };
   const buildStudentPayload = student => {
     const id = student.id, p = state.period;
-    const work = (cache.work || []).filter(x => x.student_id === id && inPeriod(x.recorded_on, p) && reportableEtut(x));
-    const exams = (cache.exams || []).filter(x => x.student_id === id && inPeriod(x.exam_date || x.created_at, p)).sort((a,b) => String(a.exam_date || '').localeCompare(String(b.exam_date || '')));
-    const books = (cache.books || []).filter(x => x.student_id === id && inPeriod(x.recorded_on || x.created_at, p));
-    const attendance = (cache.attendance || []).filter(x => x.student_id === id && inPeriod(x.attendance_date, p));
+    const work = (cache.work || []).filter(x => x.student_id === id && inPeriodRecord(x, 'recorded_on', p) && reportableEtut(x));
+    const exams = (cache.exams || []).filter(x => x.student_id === id && inPeriodRecord(x, 'exam_date', p)).sort((a,b) => String(a.exam_date || '').localeCompare(String(b.exam_date || '')));
+    const books = (cache.books || []).filter(x => x.student_id === id && inPeriodRecord(x, 'recorded_on', p));
+    const attendance = (cache.attendance || []).filter(x => x.student_id === id && inPeriodRecord(x, 'attendance_date', p));
     const ret = state.returns.find(x => x.student_id === id) || null;
     const correct = work.reduce((n,x) => n + Number(x.correct || 0), 0);
     const wrong = work.reduce((n,x) => n + Number(x.wrong || 0), 0);
