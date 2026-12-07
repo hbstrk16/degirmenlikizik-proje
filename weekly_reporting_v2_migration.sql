@@ -134,44 +134,44 @@ from anon;
 drop policy if exists "teacher manages weekly report periods" on public.weekly_report_periods;
 create policy "teacher manages weekly report periods"
 on public.weekly_report_periods for all to authenticated
-using (public.current_user_role() = 'teacher')
-with check (public.current_user_role() = 'teacher');
+using (private.current_user_role() = 'teacher')
+with check (private.current_user_role() = 'teacher');
 
 drop policy if exists "teacher manages weekly permission returns" on public.weekly_permission_returns;
 create policy "teacher manages weekly permission returns"
 on public.weekly_permission_returns for all to authenticated
-using (public.current_user_role() = 'teacher')
-with check (public.current_user_role() = 'teacher');
+using (private.current_user_role() = 'teacher')
+with check (private.current_user_role() = 'teacher');
 
 drop policy if exists "teacher manages weekly parent contacts" on public.weekly_parent_contacts;
 create policy "teacher manages weekly parent contacts"
 on public.weekly_parent_contacts for all to authenticated
-using (public.current_user_role() = 'teacher')
-with check (public.current_user_role() = 'teacher');
+using (private.current_user_role() = 'teacher')
+with check (private.current_user_role() = 'teacher');
 
 drop policy if exists "teacher manages weekly student reports" on public.weekly_student_reports;
 create policy "teacher manages weekly student reports"
 on public.weekly_student_reports for all to authenticated
-using (public.current_user_role() = 'teacher')
-with check (public.current_user_role() = 'teacher');
+using (private.current_user_role() = 'teacher')
+with check (private.current_user_role() = 'teacher');
 
 drop policy if exists "linked parent reads sent weekly student reports" on public.weekly_student_reports;
 create policy "linked parent reads sent weekly student reports"
 on public.weekly_student_reports for select to authenticated
 using (
   status = 'sent'
-  and public.can_access_student(student_id)
-  and public.current_user_role() in ('parent','student')
+  and private.can_access_student(student_id)
+  and private.current_user_role() in ('parent','student')
 );
 
 drop policy if exists "teacher manages weekly group reports" on public.weekly_group_reports;
 create policy "teacher manages weekly group reports"
 on public.weekly_group_reports for all to authenticated
-using (public.current_user_role() = 'teacher')
-with check (public.current_user_role() = 'teacher');
+using (private.current_user_role() = 'teacher')
+with check (private.current_user_role() = 'teacher');
 
 drop policy if exists "teacher manages weekly report deliveries" on public.weekly_report_deliveries;
 create policy "teacher manages weekly report deliveries"
 on public.weekly_report_deliveries for all to authenticated
-using (public.current_user_role() = 'teacher')
-with check (public.current_user_role() = 'teacher');
+using (private.current_user_role() = 'teacher')
+with check (private.current_user_role() = 'teacher');
