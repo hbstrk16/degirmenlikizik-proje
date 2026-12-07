@@ -73,6 +73,15 @@ Deno.serve(async (req: Request) => {
   if (reports.some((r) => !["approved", "needs_attention", "sent"].includes(r.status))) {
     return json({ error: "Every student report must be approved before dispatch." }, 409);
   }
+  if (reports.some((r) => !String(r.teacher_evaluation ?? "").trim() || !String(r.next_week_goal ?? "").trim())) {
+    return json({ error: "Every report needs a teacher evaluation and next-week goal before dispatch." }, 409);
+  }
+
+  const { data: allStudents, error: allStudentsError } = await admin.from("students").select("id");
+  if (allStudentsError) return json({ error: "Could not verify the complete student roster." }, 500);
+  if (reports.length !== (allStudents ?? []).length) {
+    return json({ error: "The report set is incomplete. Generate reports for every active student first." }, 409);
+  }
 
   const studentIds = reports.map((r) => r.student_id);
   const [{ data: students, error: studentsError }, { data: contacts, error: contactsError }] = await Promise.all([
