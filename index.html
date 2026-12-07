@@ -722,6 +722,76 @@ main{max-width:1200px}
  .report-actions{align-items:stretch;flex-direction:column;padding:11px;gap:9px}
  .report-actions button{width:100%;min-height:44px}
 }
+
+/* REPORT REDESIGN 2026 — shared individual and group parent reports */
+.weekly-report-hub .weekly-report-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 28px;margin:8px 0 16px;border:1px solid #e4e8ee;border-radius:20px;background:linear-gradient(120deg,#fff 0%,#f7f8fa 68%,#eef2f6 100%);box-shadow:0 8px 24px rgba(27,45,67,.045)}
+.weekly-report-hub .weekly-report-hero h2{font-size:27px;color:#203751;margin:7px 0}
+.weekly-report-hub .weekly-report-hero p{color:#718096;font-size:13px;line-height:1.55;margin:0;max-width:620px}
+.weekly-report-hub .weekly-report-seal{flex:0 0 82px;width:82px;height:82px;border-radius:18px;background:linear-gradient(145deg,#263d59,#142b45);border:2px solid #b8a17c;color:#f4ead9;display:flex;flex-direction:column;align-items:center;justify-content:center;letter-spacing:1px;font-size:10px;box-shadow:0 8px 18px #1a30451c}
+.weekly-report-hub .weekly-report-seal b{font-size:15px}
+.weekly-report-hub .weekly-report-controls{border:1px solid #e4e8ed;border-radius:17px;padding:20px;background:#fff;box-shadow:0 5px 18px rgba(31,48,67,.035)}
+.weekly-report-hub .weekly-report-control-title{padding-bottom:13px;border-bottom:1px solid #edf0f3}
+.weekly-report-hub .weekly-report-control-title .dashboard-icon{width:38px;height:38px;border-radius:11px;background:#f2edf0;color:#7b2942;display:grid;place-items:center}
+.weekly-report-hub .weekly-report-hint{padding:10px 12px;border-left:3px solid #b6a184;background:#f8f7f4;color:#687789;border-radius:0 8px 8px 0;line-height:1.5}
+.weekly-report-hub #reportout{margin-top:18px}
+#parentReport{max-width:100%;color:#26384b}
+#parentReport .report-head{background:linear-gradient(118deg,#1d344e 0%,#314a64 72%,#485d70 100%);border-radius:17px;border:0;border-bottom:5px solid #b6a184;padding:26px 28px;box-shadow:0 8px 22px rgba(26,45,66,.10)}
+#parentReport .report-brand{font-size:12px;letter-spacing:1.8px}
+#parentReport .report-brand small{color:#dce4eb;letter-spacing:1px}
+#parentReport .report-tag{display:inline-flex;border:1px solid #b6a184;border-radius:30px;padding:6px 11px;color:#f0dfc3;font-size:9px;letter-spacing:1.6px}
+#parentReport .report-head h2{font-size:29px;line-height:1.2;margin:12px 0 7px;color:#fff}
+#parentReport .report-head p{font-size:12px;color:#e0e7ee}
+#parentReport .report-overview{gap:10px;margin:14px 0}
+#parentReport .report-metric{border:1px solid #e5e9ee;border-top:3px solid #b6a184;background:#fff;border-radius:12px;padding:13px 14px;box-shadow:0 3px 10px rgba(35,52,72,.025)}
+#parentReport .report-metric small{font-size:9px;letter-spacing:.6px;color:#778596;font-weight:750}
+#parentReport .report-metric b{font-size:22px;color:#233d58;font-variant-numeric:tabular-nums}
+#parentReport .report-section{border:1px solid #e5e9ee;border-radius:13px;padding:15px 16px;margin:12px 0;box-shadow:0 3px 12px rgba(35,52,72,.025)}
+#parentReport .report-section h3{font-size:15px;color:#243d58;border-bottom:1px solid #e8e3da;padding-bottom:9px;margin-bottom:10px}
+#parentReport .report-table-head{background:#f2f4f6;color:#6d7b8b;border-radius:6px;font-size:9px;letter-spacing:.45px}
+#parentReport .report-line{font-size:10.5px;line-height:1.45;padding:9px 8px;border-color:#edf0f3}
+#parentReport .report-line b{color:#283c51}
+#parentReport .report-line strong{color:#294660;font-variant-numeric:tabular-nums}
+#parentReport .report-note{color:#738092;font-size:9.5px;line-height:1.55}
+#parentReport .report-insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#parentReport .report-insight-grid>div{padding:12px 13px;border:1px solid #e7ebef;border-left:3px solid #b6a184;border-radius:9px;background:#fafbfc}
+#parentReport .report-insight-grid span{display:block;color:#8b7960;font-size:8px;font-weight:800;letter-spacing:.6px}
+#parentReport .report-insight-grid b{display:block;color:#233d58;font-size:16px;margin:5px 0 3px}
+#parentReport .report-insight-grid small{color:#778596;font-size:9px;line-height:1.4}
+#parentReport .weekly-student-head,#parentReport .weekly-student-row{grid-template-columns:1.5fr .55fr .35fr .35fr 1fr .65fr .4fr .4fr}
+#parentReport .weekly-student-row{font-size:9.5px}
+#parentReport .report-exam-card{border:1px solid #e5e9ee;border-radius:10px;padding:10px;margin:9px 0}
+#parentReport .report-footer{border-top:1px solid #e5e9ee;padding-top:12px;color:#657487}
+@media(max-width:650px){
+ .weekly-report-hub .weekly-report-hero{padding:18px;gap:12px}
+ .weekly-report-hub .weekly-report-hero h2{font-size:22px}
+ .weekly-report-hub .weekly-report-seal{width:64px;height:64px;flex-basis:64px;border-radius:14px;font-size:8px}
+ .weekly-report-hub .weekly-report-seal b{font-size:12px}
+ .weekly-report-hub .weekly-report-controls{padding:15px}
+ #parentReport .report-head{padding:20px}
+ #parentReport .report-head h2{font-size:23px}
+ #parentReport .report-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #parentReport .report-insight-grid{grid-template-columns:1fr}
+ #parentReport .weekly-student-head,#parentReport .weekly-student-row{min-width:720px}
+ #parentReport .weekly-student-row{font-size:9px}
+ #parentReport .report-section:has(.weekly-student-head){overflow-x:auto}
+}
+@media print{
+ @page{size:A4 portrait;margin:10mm}
+ #parentReport .report-head{padding:18px 20px;border-radius:10px}
+ #parentReport .report-head h2{font-size:24px}
+ #parentReport .report-metric{padding:9px 10px}
+ #parentReport .report-metric b{font-size:18px}
+ #parentReport .report-section{padding:10px 11px;margin:8px 0;box-shadow:none}
+ #parentReport .report-section h3{font-size:12px}
+ #parentReport .report-table-head{font-size:8px;padding:6px}
+ #parentReport .report-line{font-size:8.5px;padding:6px}
+ #parentReport .report-insight-grid>div{padding:8px}
+ #parentReport .report-insight-grid b{font-size:13px}
+ #parentReport .report-note{font-size:8px}
+ #parentReport .weekly-student-head,#parentReport .weekly-student-row{grid-template-columns:1.5fr .55fr .35fr .35fr 1fr .65fr .4fr .4fr}
+ #parentReport .weekly-student-row{font-size:7.5px}
+ #parentReport .report-section:has(.weekly-student-head){overflow:visible}
+}
 </style></head><body>
 <header class="top"><div class="mark">D</div><div><b>Değirmenlikızık Proje</b><small>Eğitim ve gelişim takip sistemi</small></div></header><main>
 <section id="login"><div class="eyebrow">HEDEF • TAKİP • GELİŞİM</div><h1>Her öğrencinin başarı yolculuğu.</h1><p class="muted">Öğretmen, öğrenci ve veli için eğitim takip alanı.</p><div class="card"><h2>Öğretmen girişi</h2><label for="person">E-posta adresi</label><input id="person" type="email" autocomplete="username" placeholder="E-posta adresiniz"><label for="teacherPassword">Şifre</label><input id="teacherPassword" type="password" autocomplete="current-password" placeholder="Öğretmen şifreniz"><button id="teacherLoginBtn" type="button" class="full" onclick="teacherLogin()">Şifre ile giriş yap</button><button type="button" class="secondary full" onclick="requestTeacherPasswordReset()">Şifremi unuttum / İlk şifremi belirle</button><p id="authmsg" class="muted">Öğretmen hesabınıza e-posta ve şifrenizle giriş yapın. İlk kullanımda şifre belirlemek için “Şifremi unuttum” bağlantısını kullanın.</p><p class="muted" style="margin-top:16px">Bu sistem şu anda yalnızca öğretmen kullanımına açıktır.</p></div></section><section id="passwordRecovery" class="card hide"><h2>Öğretmen şifresi belirle</h2><p class="muted">Yeni şifrenizi iki kez girin.</p><label for="newTeacherPassword">Yeni şifre</label><input id="newTeacherPassword" type="password" autocomplete="new-password" placeholder="En az 8 karakter"><label for="confirmTeacherPassword">Yeni şifreyi tekrar girin</label><input id="confirmTeacherPassword" type="password" autocomplete="new-password" placeholder="Şifrenizi tekrar yazın"><button type="button" class="full" onclick="saveTeacherPassword()">Şifremi kaydet</button><p id="passwordRecoveryMsg" class="muted"></p></section>
@@ -1669,7 +1739,7 @@ function makeWeeklyGroupReport(){
  const subjectRows=Object.entries(subjectMap).sort((a,b)=>b[1].net-a[1].net).map(([name,v])=>'<div class="report-line weekly-subject-row"><b>'+safe(name)+'</b><span>'+v.sessions+' etüt · '+v.c+' D / '+v.w+' Y / '+v.b+' B</span><strong>'+fmt(v.net)+' net</strong></div>').join('');
  const ranked=students.filter(x=>x.work.length).slice().sort((a,b)=>b.net-a.net);
  const rankMap=new Map(ranked.map((x,i)=>[x.st.id,i+1]));
- const studentRows=students.slice().sort((a,b)=>String(a.st.full_name).localeCompare(String(b.st.full_name),'tr')).map(x=>'<div class="report-line weekly-student-row"><b>'+safe(x.st.full_name)+'</b><span>'+safe(x.st.grade||'—')+'</span><span>'+x.work.length+'</span><span>'+x.correct+' D · '+x.wrong+' Y</span><strong>'+(x.work.length?fmt(x.net):'—')+'</strong><span>'+x.exams.length+'</span><span>'+x.books.length+'</span></div>').join('');
+ const studentRows=students.slice().sort((a,b)=>String(a.st.full_name).localeCompare(String(b.st.full_name),'tr')).map(x=>'<div class="report-line weekly-student-row"><b>'+safe(x.st.full_name)+'</b><span>'+safe(x.st.grade||'—')+'</span><span>'+(rankMap.get(x.st.id)||'—')+'</span><span>'+x.work.length+'</span><span>'+x.correct+' D · '+x.wrong+' Y</span><strong>'+(x.work.length?fmt(x.net):'—')+'</strong><span>'+x.exams.length+'</span><span>'+x.books.length+'</span></div>').join('');
  const bookRows=students.flatMap(x=>x.books.map(b=>({student:x.st.full_name,title:b.title,progress:b.progress,status:b.status,date:b.recorded_on||b.created_at}))).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(x=>{const raw=String(x.date||'').slice(0,10),parts=raw.split('-'),dateLabel=parts.length===3?parts[2]+'.'+parts[1]+'.'+parts[0]:(raw||'—');return '<div class="report-line weekly-book-row"><b>'+safe(x.student)+'</b><span>'+safe(dateLabel)+'</span><span>'+safe(x.title||'Kitap / metin belirtilmedi')+'</span><span>'+safe(x.progress??'—')+'</span><strong>'+safe(x.status||'—')+'</strong></div>'}).join('');
  const attendanceRows=students.flatMap(x=>x.attendance.map(a=>({student:x.st.full_name,date:a.attendance_date,status:a.status,note:a.note}))).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(x=>'<div class="report-line weekly-attendance-row"><b>'+safe(x.student)+'</b><span>'+safe(x.date||'—')+'</span><strong>'+safe(x.status||'—')+'</strong><span>'+safe(x.note||'—')+'</span></div>').join('');
  const metric=(label,value,detail='')=>'<div class="report-metric"><small>'+label+'</small><b>'+value+'</b>'+(detail?'<span class="weekly-metric-detail">'+detail+'</span>':'')+'</div>';
@@ -1677,11 +1747,11 @@ function makeWeeklyGroupReport(){
  const dateLabel=d=>{const v=String(d||'').split('-');return v.length===3?v[2]+'.'+v[1]+'.'+v[0]:d};
  const noData='<p class="report-empty">Seçilen rapor döneminde kayıt bulunmuyor.</p>';
  const top=ranked[0];
- const overview='<div class="report-overview weekly-overview">'+metric('KAYITLI ÖĞRENCİ',students.length)+metric('VERİ GİRİŞİ OLAN',active.length,pct(active.length,students.length)+'% katılım')+metric('TEST ETÜDÜ',totalWork)+metric('ETÜT NETİ',fmt(totalNet))+metric('DENEME',totalExams)+metric('DENEME NET ORT.',totalExams?fmt(avgNet):'—')+metric('KİTAP OKUMA',totalBooks)+metric('DEVAMSIZLIK',absent+late,'Geç kalma: '+late)+'</div>';
+ const studentsWithWork=students.filter(x=>x.work.length).length,studentsWithExams=students.filter(x=>x.exams.length).length,studentsWithBooks=students.filter(x=>x.books.length).length,avgEtutNet=totalWork?totalNet/totalWork:0;\n const overview='<div class="report-overview weekly-overview">'+metric('KAYITLI ÖĞRENCİ',students.length)+metric('VERİ GİRİŞİ OLAN',active.length,pct(active.length,students.length)+'% katılım')+metric('TEST ETÜDÜ',totalWork,studentsWithWork+' öğrencide kayıt')+metric('ETÜT BAŞINA ORT. NET',fmt(avgEtutNet))+metric('DENEME',totalExams,studentsWithExams+' öğrencide kayıt')+metric('DENEME NET ORT.',totalExams?fmt(avgNet):'—')+metric('KİTAP OKUMA',totalBooks,studentsWithBooks+' öğrencide kayıt')+metric('DEVAMSIZLIK',absent+late,'Geç kalma: '+late)+'</div>';
  const html='<div class="report-head weekly-report-head"><div class="report-brand">DEĞİRMENLİKIZIK PROJE <small>EĞİTİM VE GELİŞİM TAKİP SİSTEMİ</small></div><div class="report-tag">HAFTALIK GELİŞİM VE PERFORMANS RAPORU</div><h2>Grup Değerlendirme Raporu</h2><p>Rapor dönemi: '+dateLabel(from)+' – '+dateLabel(to)+' · Hazırlanma tarihi: '+new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'long',year:'numeric'}).format(new Date())+'</p></div>'+
  overview+
  section('01 · YÖNETİCİ ÖZETİ','<div class="weekly-executive-grid"><div><span>ETÜT ÇALIŞMASI</span><b>'+totalCorrect+' doğru · '+totalWrong+' yanlış · '+totalBlank+' boş</b><small>'+fmt(totalNet)+' toplam net · '+totalWork+' kayıt</small></div><div><span>DENEME PERFORMANSI</span><b>'+totalExams+' deneme sonucu</b><small>'+(totalExams?fmt(avgNet)+' net ortalaması':'Bu dönemde deneme kaydı yok')+'</small></div><div><span>OKUMA ALIŞKANLIĞI</span><b>'+totalBooks+' kitap okuma kaydı</b><small>'+(students.filter(x=>x.books.length).length)+' öğrenci okuma kaydı girdi</small></div><div><span>DEVAM DURUMU</span><b>'+absent+' devamsızlık · '+late+' geç kalma</b><small>'+totalAttendance+' toplam devam kaydı</small></div></div><p class="report-note">'+(top?'Etüt neti kaydı bulunan öğrenciler arasında en yüksek toplam net: <b>'+safe(top.st.full_name)+'</b> · '+fmt(top.net)+' net.':'Bu dönemde etüt performans kaydı bulunmuyor.')+' Bu özet, seçilen tarih aralığındaki kayıtlar üzerinden oluşturulmuştur.</p>')+
- section('02 · ÖĞRENCİ BAZLI PERFORMANS','<div class="report-table-head weekly-student-head"><span>ÖĞRENCİ</span><span>SINIF</span><span>ETÜT</span><span>DOĞRU · YANLIŞ</span><span>TOPLAM NET</span><span>DENEME</span><span>OKUMA</span></div>'+(studentRows||noData)+'<p class="report-note">Net hesabı doğru − yanlış / 3 formülüne göre yapılır. Veri girişi bulunmayan öğrenciler de takip tablosunda gösterilir.</p>')+
+ section('02 · ÖĞRENCİ BAZLI PERFORMANS','<div class="report-table-head weekly-student-head"><span>ÖĞRENCİ</span><span>SINIF</span><span>SIRA</span><span>ETÜT</span><span>DOĞRU · YANLIŞ</span><span>TOPLAM NET</span><span>DENEME</span><span>OKUMA</span></div>'+(studentRows||noData)+'<p class="report-note">Net hesabı doğru − yanlış / 3 formülüne göre yapılır. Veri girişi bulunmayan öğrenciler de takip tablosunda gösterilir.</p>')+
  section('03 · DERS BAZLI ETÜT ANALİZİ','<div class="report-table-head weekly-subject-head"><span>DERS</span><span>ETÜT · DOĞRU · YANLIŞ · BOŞ</span><span>TOPLAM NET</span></div>'+(subjectRows||noData))+
  section('04 · HAFTALIK DENEME DEĞERLENDİRMESİ','<div class="weekly-insight-grid"><div><span>TOPLAM DENEME</span><b>'+totalExams+'</b></div><div><span>TOPLAM DENEME NETİ</span><b>'+fmt(totalExamNet)+'</b></div><div><span>DENEME BAŞINA ORTALAMA</span><b>'+(totalExams?fmt(avgNet):'—')+'</b></div></div><p class="report-note">Deneme ortalaması, seçilen tarih aralığındaki kayıtlı deneme sonuçlarının toplam neti üzerinden hesaplanmıştır.</p>')+
  section('05 · KİTAP OKUMA TAKİBİ','<div class="report-table-head weekly-book-head"><span>ÖĞRENCİ</span><span>TARİH</span><span>KİTAP / METİN</span><span>OKUNAN SAYFA</span><span>DURUM</span></div>'+(bookRows||noData))+
@@ -1717,7 +1787,7 @@ function makeReport(){
   const totalLine=targetComplete?'<p class="report-note"><b>Toplam hedef:</b> '+fmtNet(goalTotal)+' net • <b>Toplam sonuç:</b> '+fmtNet(actualTotal)+' net • <b>Fark:</b> '+(actualTotal-goalTotal>=0?'+':'')+fmtNet(actualTotal-goalTotal)+' net — '+(actualTotal>=goalTotal?'Hedefe ulaştı':'Hedef altında')+'</p>':'<p class="report-note">Hedef kaydı eksik olduğundan bu deneme için hedef–sonuç kıyaslaması gösterilmiyor.</p>';
   return '<div class="report-exam-card"><div class="report-line"><b>'+safe(x.exam_name||x.name||'Deneme')+'</b><span>'+safe(x.exam_date||String(x.created_at||'').slice(0,10)||'Tarih yok')+'</span><strong>'+fmtNet(actualTotal)+' net</strong></div><div class="report-exam-comparison">'+subjectRows+'</div>'+totalLine+'</div>';
  }).join('');
- const bookDate=d=>{const v=String(d||'').slice(0,10);if(!v)return 'Tarih belirtilmedi';const p=v.split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:safe(v)};
+ const sortedExamResults=exams.slice().sort((a,b)=>String(a.exam_date||a.created_at||'').localeCompare(String(b.exam_date||b.created_at||''))).map(x=>({name:x.exam_name||x.name||'Deneme',date:x.exam_date||String(x.created_at||'').slice(0,10),net:Number(x.total_net??x.net??examSubjects.reduce((sum,sub)=>sum+Number(x[sub.key+'_net']??Number(x[sub.key+'_correct']||0)-Number(x[sub.key+'_wrong']||0)/3),0))}));\n const examChange=sortedExamResults.length>1?sortedExamResults[sortedExamResults.length-1].net-sortedExamResults[0].net:null;\n const studyAverage=work.length?wn/work.length:0;\n const progressSummary='<div class="report-insight-grid"><div><span>ETÜT BAŞINA ORTALAMA NET</span><b>'+fmtNet(studyAverage)+'</b><small>'+work.length+' kayıt üzerinden</small></div><div><span>DENEME GELİŞİMİ</span><b>'+(examChange===null?'Karşılaştırma için en az 2 deneme gerekli':(examChange>0?'+':'')+fmtNet(examChange)+' net')+'</b><small>'+(examChange===null?'Bu dönemki deneme sayısı: '+sortedExamResults.length:'İlk denemeden son denemeye değişim')+'</small></div><div><span>KİTAP OKUMA</span><b>'+books.filter(x=>x.status==='Tamamlandı').length+' tamamlandı</b><small>'+books.length+' toplam okuma kaydı</small></div><div><span>DEVAM DURUMU</span><b>'+(attendanceCounts['Tam gün devamsız']||0)+' tam gün · '+(attendanceCounts['Yarım gün devamsız']||0)+' yarım gün</b><small>'+(attendanceCounts['Geç geldi']||0)+' geç kalma kaydı</small></div></div>';\n const bookDate=d=>{const v=String(d||'').slice(0,10);if(!v)return 'Tarih belirtilmedi';const p=v.split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:safe(v)};
  const bookRows=books.slice().sort((a,b)=>String(a.recorded_on||a.created_at||'').localeCompare(String(b.recorded_on||b.created_at||''))).map(x=>'<div class="report-line book-report-line"><b>'+safe(x.title||'Kitap / metin')+'</b><span>'+bookDate(x.recorded_on||x.created_at)+'</span><span>'+safe(String(x.progress??'Sayfa bilgisi yok'))+'</span><strong>'+safe(x.status||'Durum belirtilmedi')+'</strong></div>').join('');
  const ratingDates=[...new Set(lessonRatings.map(x=>x.lesson_date))],ratingAverage=lessonRatings.length?lessonRatings.reduce((n,x)=>n+Number(x.score),0)/lessonRatings.length:null;
  const ratingRows=ratingDates.map(date=>{const items=lessonRatings.filter(x=>x.lesson_date===date),avg=items.length?(items.reduce((n,x)=>n+Number(x.score),0)/items.length).toFixed(1).replace('.',',')+'/10':'—';return '<div class="lesson-rating-card"><div class="lesson-rating-date"><span>DEĞERLENDİRME TARİHİ</span><b>'+safe(date)+'</b></div><div class="lesson-rating-average"><span>Günlük ders dinleme ortalaması</span><strong>'+avg+'</strong></div><div class="lesson-rating-subjects"><div class="lesson-rating-subject-title">DERS BAZINDA PUANLAR</div>'+['Türkçe','Matematik','Fen Bilimleri','İnkılap Tarihi','İngilizce'].map(sub=>{const r=items.find(x=>x.subject===sub);return '<div class="lesson-rating-subject"><span>'+sub+'</span><b>'+(r?Number(r.score)+' / 10':'Puan girilmedi')+'</b></div>'}).join('')+'</div>'+items.filter(x=>x.teacher_note).map(x=>'<p class="lesson-rating-teacher-note"><b>'+safe(x.subject)+' öğretmen notu:</b> '+safe(x.teacher_note)+'</p>').join('')+'</div>'}).join('');
@@ -1727,7 +1797,7 @@ function makeReport(){
  const html='<div class="report-head"><div class="report-brand">DEĞİRMENLİKIZIK PROJE <small>EĞİTİM VE GELİŞİM TAKİP SİSTEMİ</small></div><div class="report-tag">ÖĞRENCİ GELİŞİM KARNESİ</div><h2>'+safe(student?.full_name||'')+'</h2><p>'+safe(student?.grade||'')+' • Rapor dönemi: '+from+' – '+to+'</p></div>'+
  '<div class="report-overview">'+metric('ETÜT KAYDI',work.length)+metric('ETÜT NETİ',wn.toFixed(2).replace('.',','))+metric('DENEME SAYISI',exams.length)+metric('DENEME NETİ',en.toFixed(2).replace('.',','))+metric('OKUMA KAYDI',books.length)+metric('DEVAM KAYDI',attendance.length)+'</div>'+
  
- section('01 · TEST ETÜTÜ TAKİBİ','<div class="report-table-head"><span>Ders / etüt sayısı</span><span>Doğru • Yanlış</span><span>Net</span></div>'+(workRows||'<p class="report-empty">Bu dönemde veri içeren test etütü kaydı bulunmuyor.</p>')+'<p class="report-note">Yalnızca veri içeren, programlı test etütleri hesaba katılmıştır. Serbest etütler ve boş kayıtlar başarı toplamlarına dahil edilmemiştir. Toplam etüt: '+work.length+' • Toplam doğru: '+wc+' • Toplam yanlış: '+ww+' • Toplam net: '+wn.toFixed(2).replace('.',',')+'</p>')+
+ section('DÖNEMİN GELİŞİM ÖZETİ',progressSummary)+\n section('01 · TEST ETÜTÜ TAKİBİ','<div class="report-table-head"><span>Ders / etüt sayısı</span><span>Doğru • Yanlış</span><span>Net</span></div>'+(workRows||'<p class="report-empty">Bu dönemde veri içeren test etütü kaydı bulunmuyor.</p>')+'<p class="report-note">Yalnızca veri içeren, programlı test etütleri hesaba katılmıştır. Serbest etütler ve boş kayıtlar başarı toplamlarına dahil edilmemiştir. Toplam etüt: '+work.length+' • Toplam doğru: '+wc+' • Toplam yanlış: '+ww+' • Toplam net: '+wn.toFixed(2).replace('.',',')+'</p>')+
  section('02 · DENEME SONUÇLARI','<div class="report-table-head"><span>Deneme</span><span>Tarih</span><span>Gerçekleşen Net</span></div>'+(examRows||'<p class="report-empty">Bu dönemde deneme kaydı bulunmuyor.</p>')+'<p class="report-note">Toplam doğru: '+ec+' • Toplam yanlış: '+ew+' • Toplam net: '+en.toFixed(2).replace('.',',')+'</p>')+
  section('03 · KİTAP OKUMA','<div class="report-table-head book-report-head" style="grid-template-columns:1.25fr .75fr 1fr .8fr"><span>Kitap / metin</span><span>Okunma tarihi</span><span>Okunan sayfa</span><span>Durum</span></div>'+(bookRows||'<p class="report-empty">Bu dönemde kitap okuma kaydı bulunmuyor.</p>')+'<p class="report-note">Tamamlanan: '+books.filter(x=>x.status==='Tamamlandı').length+' • Devam eden: '+books.filter(x=>x.status==='Devam ediyor').length+'</p>')+
  section('04 · DEVAMSIZLIK','<div class="report-table-head"><span>Tarih</span><span>Durum</span><span>Açıklama</span></div>'+(attendanceRows||'<p class="report-empty">Bu dönemde devamsızlık kaydı bulunmuyor.</p>')+'<p class="report-note">Tam gün: '+(attendanceCounts['Tam gün devamsız']||0)+' • Yarım gün: '+(attendanceCounts['Yarım gün devamsız']||0)+' • Geç geldi: '+(attendanceCounts['Geç geldi']||0)+' • İzinli: '+(attendanceCounts['İzinli']||0)+'</p>')+
