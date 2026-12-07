@@ -1129,7 +1129,7 @@ function printParentPortalReport(){
 
 async function logout(){await supabaseClient.auth.signOut();location.reload()}
 ensureSupabaseClient().then(()=>{supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){setTimeout(showTeacherPasswordRecovery,0);return}if(session&&!teacherPasswordFlow)setTimeout(()=>startSession().catch(error=>{$('authmsg').textContent=error.message}),0)});return startSession()}).catch(error=>{$('authmsg').textContent='Giriş sistemi yüklenemedi. Sayfayı yenileyin veya internet bağlantısını kontrol edin.'});
-function show(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function show(id,b){const page=$(id);if(!page){console.error('Sayfa bulunamadı:',id);return}document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));page.classList.add('on');document.querySelectorAll('.tabs .tab').forEach(x=>x.classList.remove('on'));if(b&&b.classList)b.classList.add('on');}
 function row(a,b,c){return '<div class="entry"><b>'+safe(a)+'</b><small>'+safe(b)+' • '+safe(c)+'</small></div>'}
 async function loadTable(table){const pageSize=500,all=[];for(let offset=0;;offset+=pageSize){const {data,error}=await supabaseClient.from(table).select('*').order('created_at',{ascending:false}).order('id',{ascending:true}).range(offset,offset+pageSize-1);if(error)throw error;all.push(...(data||[]));if(!data||data.length<pageSize)break;}return all}
 function openDashboardSection(id){
@@ -1950,17 +1950,40 @@ function openStudentDetail(id){
 }
 function printStudentProgressCard(id){
  const student=cache.students.find(x=>x.id===id),content=$('studentDetailContent');
- if(!student||!content){alert('Öğrenci karnesi hazırlanamadı.');return}
- const win=window.open('','_blank');if(!win){alert('Karnenin yazdırma penceresi açılamadı. Açılır pencere iznini kontrol edin.');return}
+ if(!student||!content){alert('Karnesi hazırlanacak öğrenci bulunamadı.');return}
  const printable=content.cloneNode(true);
  printable.querySelectorAll('.student-card-actions,button').forEach(x=>x.remove());
- win.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safe(student.full_name)+' · Gelişim Karnesi</title><style>*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;padding:18px;background:#f4f6f8;color:#253449;font:12px/1.5 Arial,sans-serif}.sheet{max-width:900px;margin:0 auto;background:#fff;padding:22px;border:1px solid #e3e7ec}.grade-banner{padding:24px 26px;background:linear-gradient(120deg,#172f4b,#34516f);border-bottom:5px solid #bda77f;color:#fff;border-radius:12px;margin-bottom:14px}.grade-banner small{display:block;color:#e6d9c1;letter-spacing:1.6px;font-size:9px}.grade-banner h1{font:600 27px Georgia,serif;margin:9px 0 4px;color:#fff}.grade-banner p{margin:0;color:#e1e8ef;font-size:11px}.card{border:1px solid #e3e7ec;border-radius:10px;padding:14px 16px;margin:10px 0;break-inside:avoid}.card h3{font:600 14px Georgia,serif;color:#1c3855;margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid #e8e2d7}.entry{padding:7px 4px;border-bottom:1px solid #edf0f3}.entry:last-child{border:0}.entry small{display:block;color:#718096;font-size:10px;margin-top:2px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:9px 0}.stat{background:#f6f7f9;border:1px solid #e5e9ee;border-top:2px solid #87384e;border-radius:8px;padding:9px}.stat small{display:block;color:#758295;font-size:9px}.stat strong{display:block;font-size:18px;color:#183451;margin-top:3px}.work-table{width:100%;border-collapse:collapse;font-size:10px}.work-table th,.work-table td{padding:7px 6px;border-bottom:1px solid #e7ebef;text-align:center}.work-table th{background:#f2f4f7;color:#41556b}.work-table .work-name{text-align:left}.muted{color:#758295;font-size:10px}.grade-footer{margin-top:16px;padding:14px 5px;border-top:1px solid #d9e0e8;text-align:center;color:#657487;font-size:10px}.grade-footer div{display:flex;justify-content:space-between;margin-top:22px}.grade-footer span{width:30%;border-top:1px solid #aab4c0;padding-top:6px}@page{size:A4 portrait;margin:9mm}@media print{body{padding:0;background:#fff}.sheet{max-width:none;padding:0;border:0}.card{padding:10px 12px;margin:7px 0}.grade-banner{padding:18px 22px}.grade-banner h1{font-size:23px}.stats{gap:6px}.stat{padding:7px}.stat strong{font-size:16px}}
-
-</style></head><body><main class="sheet"><header class="grade-banner"><small>DEĞİRMENLİKIZIK PROJE · EĞİTİM VE GELİŞİM TAKİP SİSTEMİ</small><h1>Öğrenci Gelişim Karnesi</h1><p>'+safe(student.full_name)+' · '+safe(student.grade||'')+' · '+new Date().toLocaleDateString('tr-TR')+'</p></header>'+printable.innerHTML+'<footer class="grade-footer">Öğrencimizin gayreti ve gelişimi bizim için kıymetlidir.<div><span>Öğretmen imzası</span><span>Veli imzası</span></div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`);
- win.document.close();
-}
-function openStudentWeeklyReport(id){
- $('rs').value=id;setDefaultReportDates();show('reports',document.querySelector('.tabs .tab:nth-child(5)'));makeReport();
+ const styles=`*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{margin:0;padding:18px;background:#f4f6f8;color:#253449;font:12px/1.5 Arial,sans-serif}
+ .sheet{max-width:900px;margin:0 auto;background:#fff;padding:22px;border:1px solid #e3e7ec}
+ .grade-banner{padding:24px 26px;background:linear-gradient(120deg,#26394f,#40576d);border-bottom:5px solid #b6a184;color:#fff;border-radius:12px;margin-bottom:14px}
+ .grade-banner small{display:block;color:#e6d9c1;letter-spacing:1.6px;font-size:9px}
+ .grade-banner h1{font:600 27px Georgia,serif;margin:9px 0 4px;color:#fff}
+ .grade-banner p{margin:0;color:#e1e8ef;font-size:11px}
+ .card{background:#fff;border:1px solid #e3e7ec;border-radius:10px;padding:14px 16px;margin:10px 0;break-inside:avoid}
+ .card h3{font:600 14px Georgia,serif;color:#1c3855;margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid #e8e2d7}
+ .entry{padding:7px 4px;border-bottom:1px solid #edf0f3}.entry small{display:block;color:#718096;font-size:10px;margin-top:2px}
+ .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:9px 0}
+ .stat{background:#f6f7f9;border:1px solid #e5e9ee;border-top:2px solid #87384e;border-radius:8px;padding:9px}
+ .stat small{display:block;color:#758295;font-size:9px}.stat strong{display:block;font-size:18px;color:#183451;margin-top:3px}
+ .work-table{width:100%;border-collapse:collapse;font-size:10px}.work-table th,.work-table td{padding:7px 6px;border-bottom:1px solid #e7ebef;text-align:center}
+ .work-table th{background:#f2f4f7;color:#41556b}.work-table .work-name{text-align:left}
+ .muted{color:#758295;font-size:10px}
+ .grade-footer{margin-top:16px;padding:14px 5px;border-top:1px solid #d9e0e8;text-align:center;color:#657487;font-size:10px}
+ .grade-footer div{display:flex;justify-content:space-between;margin-top:22px}.grade-footer span{width:30%;border-top:1px solid #aab4c0;padding-top:6px}
+ @page{size:A4 portrait;margin:9mm}
+ @media print{body{padding:0;background:#fff}.sheet{max-width:none;padding:0;border:0}.card{padding:10px 12px;margin:7px 0}.grade-banner{padding:18px 22px}.grade-banner h1{font-size:23px}.stats{gap:6px}.stat{padding:7px}.stat strong{font-size:16px}}
+ `;
+ const html='<main class="sheet"><header class="grade-banner"><small>DEĞİRMENLİKIZIK PROJE · EĞİTİM VE GELİŞİM TAKİP SİSTEMİ</small><h1>Öğrenci Gelişim Karnesi</h1><p>'+safe(student.full_name)+' · '+safe(student.grade||'')+' · '+new Date().toLocaleDateString('tr-TR')+'</p></header>'+printable.innerHTML+'<footer class="grade-footer">Öğrencimizin gayreti ve gelişimi bizim için kıymetlidir.<div><span>Öğretmen imzası</span><span>Veli imzası</span></div></footer></main>';
+ launchReportPrint('Öğrenci Gelişim Karnesi',styles,html);
+}function openStudentWeeklyReport(id){
+ const select=$('rs');if(!select){alert('Bireysel veli karne alanı bulunamadı.');return}
+ if(!cache.students.some(x=>x.id===id)){alert('Seçilen öğrenci kaydı bulunamadı.');return}
+ select.value=id;
+ setDefaultReportDates();
+ const navButton=[...document.querySelectorAll('nav.tabs .tab')].find(x=>x.getAttribute('onclick')?.includes("show('reports'"));
+ show('reports',navButton||null);
+ makeReport();
 }
 </script></body></html>
 <!-- GitHub Pages refresh: restore original weekly report interface -->
