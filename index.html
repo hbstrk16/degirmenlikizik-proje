@@ -823,22 +823,6 @@ main{max-width:1200px}
   <div class="weekly-report-hint">Deneme raporları Denemeler bölümünde; etüt ve ders dinleme raporları Etüt Takibi bölümünde; kitap ve devamsızlık raporları kendi takip bölümlerinde hazırlanır.</div><button type="button" class="full" onclick="makeReport()">Bireysel veli karnesini oluştur</button>
  </div><div class="weekly-report-output" id="reportout"><div class="weekly-empty-state"><span>✦</span><b>Bireysel karneniz burada hazırlanacak</b><p>Öğrenci ve tarih aralığını seçerek başlayın.</p></div></div>
 </div>
-hint">Bireysel veli karnesi ayrı hazırlanır. Toplu raporlarda yalnızca ilgili bölümün verileri ve grup listesi gösterilir.</div>
- </div>
- <div class="card report-hub-card"><h3>1. Bireysel veli karnesi</h3><p class="muted">Seçilen öğrencinin etüt, deneme, kitap, devamsızlık ve ders dinleme gelişimi.</p><div class="grid"><div><label for="rs">ÖĞRENCİ</label><select id="rs"><option value="">Öğrenci seçin</option></select></div><div style="display:flex;align-items:end"><button type="button" class="full" onclick="makeReport()">Bireysel karne oluştur</button></div></div></div>
- <div class="card report-hub-card"><h3>2. Toplu grup raporları</h3><p class="muted">İstediğiniz rapor başlığını seçin. Her bölüm kendi grup tablosunu ve sıralamasını oluşturur.</p>
-  <div class="report-section-buttons">
-   <button type="button" class="secondary" onclick="renderSectionReport('etut')">Etüt takibi · Günlük test etütleri ve grup sırası</button>
-   <button type="button" class="secondary" onclick="renderSectionReport('exam')">Deneme sınavı neticeleri</button>
-   <button type="button" class="secondary" onclick="renderSectionReport('compare')">Deneme neticeleri kıyaslama</button>
-   <button type="button" class="secondary" onclick="renderSectionReport('targets')">Deneme neticeleri hedef karşılaştırması</button>
-   <button type="button" class="secondary" onclick="renderSectionReport('books')">Kitap okuma · Toplu grup listesi</button>
-   <button type="button" class="secondary" onclick="renderSectionReport('attendance')">Devamsızlık · Toplu grup listesi</button>
-   <button type="button" class="secondary" onclick="renderSectionReport('ratings')">Ders dinleme performansı · Toplu grup listesi</button>
-  </div>
- </div>
- <div class="weekly-report-output" id="reportout"><div class="weekly-empty-state"><span>✦</span><b>Raporunuzu seçin</b><p>Yukarıdan bireysel veli karnesini veya toplu rapor başlıklarından birini seçin.</p></div></div>
-</div>
 <div id="studentModal" class="modal-backdrop hide" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
  <form class="modal" onsubmit="saveStudent(event)">
   <div class="roleline"><h2 id="studentModalTitle">Yeni öğrenci kaydı</h2><button type="button" class="secondary" onclick="closeStudentForm()">Kapat</button></div>
