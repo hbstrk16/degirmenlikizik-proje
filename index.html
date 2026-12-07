@@ -792,7 +792,7 @@ main{max-width:1200px}
  #parentReport .weekly-student-row{font-size:7.5px}
  #parentReport .report-section:has(.weekly-student-head){overflow:visible}
 }
-</style></head><body>
+.report-hub-card{margin-top:14px}.report-section-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.report-section-buttons button{min-height:48px;text-align:left;white-space:normal;line-height:1.35}.report-output-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.report-output-head h2{margin:4px 0;color:#243b55}.report-output-head p{margin:0;color:#718096}.report-output-actions{display:flex;gap:8px;flex-wrap:wrap}.report-output-actions button{width:auto}.report-output-head .eyebrow{font-size:10px;letter-spacing:1.5px;color:#8b6876}@media(max-width:600px){.report-section-buttons{grid-template-columns:1fr}.report-output-head{align-items:flex-start}.report-output-actions{width:100%}.report-output-actions button{flex:1}}</style></head><body>
 <header class="top"><div class="mark">D</div><div><b>Değirmenlikızık Proje</b><small>Eğitim ve gelişim takip sistemi</small></div></header><main>
 <section id="login"><div class="eyebrow">HEDEF • TAKİP • GELİŞİM</div><h1>Her öğrencinin başarı yolculuğu.</h1><p class="muted">Öğretmen, öğrenci ve veli için eğitim takip alanı.</p><div class="card"><h2>Öğretmen girişi</h2><label for="person">E-posta adresi</label><input id="person" type="email" autocomplete="username" placeholder="E-posta adresiniz"><label for="teacherPassword">Şifre</label><input id="teacherPassword" type="password" autocomplete="current-password" placeholder="Öğretmen şifreniz"><button id="teacherLoginBtn" type="button" class="full" onclick="teacherLogin()">Şifre ile giriş yap</button><button type="button" class="secondary full" onclick="requestTeacherPasswordReset()">Şifremi unuttum / İlk şifremi belirle</button><p id="authmsg" class="muted">Öğretmen hesabınıza e-posta ve şifrenizle giriş yapın. İlk kullanımda şifre belirlemek için “Şifremi unuttum” bağlantısını kullanın.</p><p class="muted" style="margin-top:16px">Bu sistem şu anda yalnızca öğretmen kullanımına açıktır.</p></div></section><section id="passwordRecovery" class="card hide"><h2>Öğretmen şifresi belirle</h2><p class="muted">Yeni şifrenizi iki kez girin.</p><label for="newTeacherPassword">Yeni şifre</label><input id="newTeacherPassword" type="password" autocomplete="new-password" placeholder="En az 8 karakter"><label for="confirmTeacherPassword">Yeni şifreyi tekrar girin</label><input id="confirmTeacherPassword" type="password" autocomplete="new-password" placeholder="Şifrenizi tekrar yazın"><button type="button" class="full" onclick="saveTeacherPassword()">Şifremi kaydet</button><p id="passwordRecoveryMsg" class="muted"></p></section>
 <section id="app" class="hide"><div class="roleline"><div><div class="eyebrow" id="rolelabel">ÖĞRETMEN PANELİ</div><h1 id="hello">Hoş geldiniz</h1></div><button class="secondary" onclick="logout()">Çıkış</button></div>
@@ -833,19 +833,28 @@ main{max-width:1200px}
 </section></div>
 
 <div id="reports" class="page weekly-report-hub">
- <div class="weekly-report-hero"><div><div class="eyebrow">PERFORMANS VE GELİŞİM MERKEZİ</div><h2>Haftalık Raporlama</h2><p>Grubun genel ilerlemesini veya seçilen öğrencinin ayrıntılı gelişim karnesini inceleyin.</p></div><div class="weekly-report-seal">HAFTALIK<br><b>RAPOR</b></div></div>
+ <div class="weekly-report-hero"><div><div class="eyebrow">PERFORMANS VE GELİŞİM MERKEZİ</div><h2>Rapor Merkezi</h2><p>Bireysel veli karnesi ve bölüm bölüm toplu grup raporları.</p></div><div class="weekly-report-seal">RAPOR<br><b>MERKEZİ</b></div></div>
  <div class="weekly-report-controls card">
-  <div class="weekly-report-control-title"><span class="dashboard-icon">▤</span><div><b>Rapor kapsamını belirle</b><small>Grup veya öğrenci bazlı rapor hazırlayın</small></div></div>
+  <div class="weekly-report-control-title"><span class="dashboard-icon">▤</span><div><b>Rapor dönemi</b><small>Seçtiğiniz tarih aralığı tüm toplu raporlara uygulanır.</small></div></div>
   <div class="grid">
-   <div><label for="reportScope">RAPOR TÜRÜ</label><select id="reportScope" onchange="toggleWeeklyReportScope()"><option value="group">Grup raporu</option><option value="student">Öğrenci raporu</option></select></div>
-   <div id="weeklyStudentPicker" class="hide"><label for="rs">ÖĞRENCİ</label><select id="rs"><option value="">Öğrenci seçin</option></select></div>
    <div><label for="reportFrom">BAŞLANGIÇ TARİHİ</label><input id="reportFrom" type="date"></div>
    <div><label for="reportTo">BİTİŞ TARİHİ</label><input id="reportTo" type="date"></div>
   </div>
-  <div class="weekly-report-hint">Varsayılan haftalık rapor dönemi Pazar günü başlar, Cumartesi günü biter. İhtiyacınıza göre tarihleri değiştirebilirsiniz.</div>
-  <button class="full" type="button" onclick="createWeeklyReport()">Raporu oluştur</button>
+  <div class="weekly-report-hint">Bireysel veli karnesi ayrı hazırlanır. Toplu raporlarda yalnızca ilgili bölümün verileri ve grup listesi gösterilir.</div>
  </div>
- <div class="weekly-report-output" id="reportout"><div class="weekly-empty-state"><span>✦</span><b>Raporunuz burada hazırlanacak</b><p>Rapor türünü ve tarih aralığını seçerek başlayın.</p></div></div>
+ <div class="card report-hub-card"><h3>1. Bireysel veli karnesi</h3><p class="muted">Seçilen öğrencinin etüt, deneme, kitap, devamsızlık ve ders dinleme gelişimi.</p><div class="grid"><div><label for="rs">ÖĞRENCİ</label><select id="rs"><option value="">Öğrenci seçin</option></select></div><div style="display:flex;align-items:end"><button type="button" class="full" onclick="makeReport()">Bireysel karne oluştur</button></div></div></div>
+ <div class="card report-hub-card"><h3>2. Toplu grup raporları</h3><p class="muted">İstediğiniz rapor başlığını seçin. Her bölüm kendi grup tablosunu ve sıralamasını oluşturur.</p>
+  <div class="report-section-buttons">
+   <button type="button" class="secondary" onclick="renderSectionReport('etut')">Etüt takibi · Günlük test etütleri ve grup sırası</button>
+   <button type="button" class="secondary" onclick="renderSectionReport('exam')">Deneme sınavı neticeleri</button>
+   <button type="button" class="secondary" onclick="renderSectionReport('compare')">Deneme neticeleri kıyaslama</button>
+   <button type="button" class="secondary" onclick="renderSectionReport('targets')">Deneme neticeleri hedef karşılaştırması</button>
+   <button type="button" class="secondary" onclick="renderSectionReport('books')">Kitap okuma · Toplu grup listesi</button>
+   <button type="button" class="secondary" onclick="renderSectionReport('attendance')">Devamsızlık · Toplu grup listesi</button>
+   <button type="button" class="secondary" onclick="renderSectionReport('ratings')">Ders dinleme performansı · Toplu grup listesi</button>
+  </div>
+ </div>
+ <div class="weekly-report-output" id="reportout"><div class="weekly-empty-state"><span>✦</span><b>Raporunuzu seçin</b><p>Yukarıdan bireysel veli karnesini veya toplu rapor başlıklarından birini seçin.</p></div></div>
 </div>
 <div id="studentModal" class="modal-backdrop hide" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
  <form class="modal" onsubmit="saveStudent(event)">
@@ -1711,6 +1720,73 @@ function toggleWeeklyReportScope(){
 function createWeeklyReport(){
  if(($('reportScope')?.value||'group')==='student')makeReport();
  else makeWeeklyGroupReport();
+}
+function reportRange(){
+ const from=$('reportFrom')?.value,to=$('reportTo')?.value;
+ if(!from||!to||from>to){alert('Geçerli bir başlangıç ve bitiş tarihi seçin.');return null}
+ const inRange=d=>{const v=String(d||'').slice(0,10);return v>=from&&v<=to};
+ return {from,to,inRange};
+}
+function reportFmt(v){return Number(v||0).toFixed(2).replace('.',',')}
+function reportShell(title,subtitle,headers,rows,metrics,note){
+ const th=headers.map(x=>'<th>'+safe(x)+'</th>').join('');
+ const body=rows.length?rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+headers.length+'">Seçilen tarih aralığında kayıt bulunamadı.</td></tr>';
+ const html='<div class="report-output-head"><div><div class="eyebrow">DEĞİRMENLİKIZIK PROJE · TOPLU RAPOR</div><h2>'+safe(title)+'</h2><p>'+safe(subtitle)+'</p></div><div class="report-output-actions"><button type="button" onclick="printSectionReport()">PDF / Yazdır</button><button type="button" class="secondary" onclick="exportSectionCSV()">Excel için CSV</button></div></div><div class="stats">'+metrics+'</div><div class="work-table-wrap"><table class="work-table"><thead><tr>'+th+'</tr></thead><tbody>'+body+'</tbody></table></div><p class="muted">'+safe(note||'Rapor mevcut kayıtlar üzerinden otomatik hesaplanmıştır.')+'</p>';
+ $('reportout').innerHTML=html;
+ window.currentSectionReport={title,subtitle,headers,rows:rows.map(r=>r.map(v=>String(v).replace(/<[^>]*>/g,''))),html};
+}
+function reportMetric(label,value){return '<div class="stat"><small>'+safe(label)+'</small><strong>'+safe(value)+'</strong></div>'}
+function renderSectionReport(type){
+ const range=reportRange();if(!range)return;const {from,to,inRange}=range;
+ const students=cache.students.slice().sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'tr'));
+ const work=cache.work.filter(x=>inRange(x.recorded_on)&&hasStudyData(x)&&isReportableEtutRecord(x));
+ const exams=cache.exams.filter(x=>inRange(x.exam_date||x.created_at));
+ const books=cache.books.filter(x=>inRange(x.recorded_on||x.created_at));
+ const attendance=cache.attendance.filter(x=>inRange(x.attendance_date));
+ const ratings=(cache.saturdayRatings||[]).filter(x=>inRange(x.lesson_date));
+ const studentName=id=>students.find(s=>s.id===id)?.full_name||'Kayıtlı olmayan öğrenci';
+ const net=x=>Number(x.net??(Number(x.correct||0)-Number(x.wrong||0)/3));
+ const examNet=x=>{const v=x.total_net??x.net;if(v!==null&&v!==undefined&&v!=='')return Number(v);return examSubjects.reduce((n,z)=>n+Number(x[z.key+'_net']??(Number(x[z.key+'_correct']||0)-Number(x[z.key+'_wrong']||0)/3)),0)};
+ if(type==='etut'){
+  const rows=students.map(st=>{const list=work.filter(x=>x.student_id===st.id),c=list.reduce((n,x)=>n+Number(x.correct||0),0),w=list.reduce((n,x)=>n+Number(x.wrong||0),0),b=list.reduce((n,x)=>n+Number(x.blank||0),0),n=list.reduce((a,x)=>a+net(x),0);return {st,list,c,w,b,n}}).sort((a,b)=>b.n-a.n);
+  const daily=[...new Set(work.map(x=>String(x.recorded_on||'').slice(0,10)))].sort();
+  const data=rows.map((x,i)=>[i+1,safe(x.st.full_name),x.list.length,x.c,x.w,x.b,reportFmt(x.n)]);
+  reportShell('Etüt takibi · Günlük test etütleri',from+' – '+to,['Sıra','Öğrenci','Etüt','Doğru','Yanlış','Boş','Toplam net'],data,[reportMetric('Test etüdü',work.length),reportMetric('Kayıtlı öğrenci',new Set(work.map(x=>x.student_id)).size),reportMetric('Grup toplam neti',reportFmt(work.reduce((n,x)=>n+net(x),0)))].join(''),'Yalnızca programlı test etütleri hesaba katılmıştır. Net hesabı: doğru − yanlış / 3.');
+ }else if(type==='exam'){
+  const rows=exams.slice().sort((a,b)=>String(a.exam_date).localeCompare(String(b.exam_date))||studentName(a.student_id).localeCompare(studentName(b.student_id),'tr')).map(x=>[safe(x.exam_date||'—'),safe(x.exam_name||x.name||'Deneme'),safe(studentName(x.student_id)),reportFmt(examNet(x))]);
+  reportShell('Deneme sınavı neticeleri',from+' – '+to,['Tarih','Deneme','Öğrenci','Toplam net'],rows,[reportMetric('Deneme kaydı',exams.length),reportMetric('Öğrenci katılımı',new Set(exams.map(x=>x.student_id)).size),reportMetric('Genel net ortalaması',reportFmt(exams.length?exams.reduce((n,x)=>n+examNet(x),0)/exams.length:0))].join(''),'Her deneme kaydı ayrı satırda gösterilir.');
+ }else if(type==='compare'){
+  const groups=[...new Set(exams.map(x=>String(x.exam_name||x.name||'Deneme')))];
+  const rows=students.map(st=>{const list=exams.filter(x=>x.student_id===st.id).sort((a,b)=>String(a.exam_date||'').localeCompare(String(b.exam_date||'')));const first=list[0],last=list[list.length-1];return [safe(st.full_name),first?safe((first.exam_name||first.name||'Deneme')+' · '+reportFmt(examNet(first))):'—',last?safe((last.exam_name||last.name||'Deneme')+' · '+reportFmt(examNet(last))):'—',first&&last&&first!==last?reportFmt(examNet(last)-examNet(first)):'—',list.length];});
+  reportShell('Deneme neticeleri kıyaslama',from+' – '+to,['Öğrenci','İlk deneme · net','Son deneme · net','Net değişimi','Deneme sayısı'],rows,[reportMetric('Deneme sayısı',exams.length),reportMetric('Karşılaştırılan öğrenci',rows.filter(r=>r[4]>0).length),reportMetric('Dönem',from+' / '+to)].join(''),'İlk ve son deneme, seçilen tarih aralığındaki tarihe göre belirlenir.');
+ }else if(type==='targets'){
+  const snapshots=(cache.targetSnapshots||[]).filter(x=>inRange(x.exam_date));
+  const rows=snapshots.map(x=>{const st=students.find(s=>s.id===x.student_id),actual=exams.find(e=>e.student_id===x.student_id&&String(e.exam_name||e.name||'')===String(x.exam_name||'')&&String(e.exam_date||'')===String(x.exam_date||''));const target=Number(x.targets?.total_net_target??examSubjects.reduce((n,z)=>n+Number(x.targets?.[z.key+'_net_target']||0),0));const actualValue=actual?examNet(actual):null;return [safe(st?.full_name||'—'),safe(x.exam_name||'Deneme'),safe(x.exam_date||'—'),reportFmt(target),actualValue===null?'—':reportFmt(actualValue),actualValue===null?'Sonuç girilmedi':reportFmt(actualValue-target)];});
+  reportShell('Deneme neticeleri · Hedef karşılaştırması',from+' – '+to,['Öğrenci','Deneme','Tarih','Net hedefi','Gerçekleşen net','Hedef farkı'],rows,[reportMetric('Hedef kaydı',snapshots.length),reportMetric('Sonucu girilen',rows.filter(r=>r[4]!=='—').length),reportMetric('Dönem',from+' / '+to)].join(''),'Yalnızca kaydedilmiş deneme hedefleri ve aynı denemenin girilmiş sonuçları karşılaştırılır.');
+ }else if(type==='books'){
+  const rows=students.map(st=>{const list=books.filter(x=>x.student_id===st.id),done=list.filter(x=>x.status==='Tamamlandı').length;return [safe(st.full_name),list.length,list.map(x=>safe(x.title||'—')).join('<br>')||'—',list.map(x=>safe(x.progress||'—')).join('<br>')||'—',done,list.length-done]});
+  reportShell('Kitap okuma · Toplu grup listesi',from+' – '+to,['Öğrenci','Kayıt','Kitap / metin','Sayfa / aralık','Tamamlandı','Devam ediyor'],rows,[reportMetric('Okuma kaydı',books.length),reportMetric('Okuyan öğrenci',new Set(books.map(x=>x.student_id)).size),reportMetric('Tamamlanan',books.filter(x=>x.status==='Tamamlandı').length)].join(''),'Kitap ve sayfa bilgileri kayıt edildiği biçimde listelenir.');
+ }else if(type==='attendance'){
+  const abs=['Tam gün devamsız','Yarım gün devamsız'];
+  const rows=students.map(st=>{const list=attendance.filter(x=>x.student_id===st.id);return [safe(st.full_name),list.length,list.filter(x=>x.status==='Tam gün devamsız').length,list.filter(x=>x.status==='Yarım gün devamsız').length,list.filter(x=>x.status==='Geç geldi').length,list.filter(x=>x.status==='İzinli').length,list.filter(x=>x.status==='Geldi').length]});
+  reportShell('Devamsızlık · Toplu grup listesi',from+' – '+to,['Öğrenci','Kayıt','Tam gün','Yarım gün','Geç geldi','İzinli','Geldi'],rows,[reportMetric('Toplam kayıt',attendance.length),reportMetric('Tam gün devamsızlık',attendance.filter(x=>x.status==='Tam gün devamsız').length),reportMetric('Yarım gün devamsızlık',attendance.filter(x=>x.status==='Yarım gün devamsız').length)].join(''),'Durumlar kayıt ekranındaki sınıflandırmaya göre ayrı ayrı sayılmıştır.');
+ }else if(type==='ratings'){
+  const rows=students.map(st=>{const list=ratings.filter(x=>x.student_id===st.id),scores=list.map(x=>Number(x.score)).filter(Number.isFinite),avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;const by=saturdayRatingSubjects.map(sub=>{const a=list.filter(x=>x.subject===sub).map(x=>Number(x.score));return a.length?reportFmt(a.reduce((p,q)=>p+q,0)/a.length):'—'});return [safe(st.full_name),...by,avg===null?'—':reportFmt(avg),scores.length]});
+  reportShell('Ders dinleme performansı · Toplu grup listesi',from+' – '+to,['Öğrenci',...saturdayRatingSubjects,'Genel ortalama','Puan sayısı'],rows,[reportMetric('Değerlendirme kaydı',ratings.length),reportMetric('Puanlanan öğrenci',new Set(ratings.map(x=>x.student_id)).size),reportMetric('Grup puan ortalaması',reportFmt(ratings.length?ratings.reduce((n,x)=>n+Number(x.score||0),0)/ratings.length:0))].join(''),'Puanlar Cumartesi öğretmen değerlendirmelerinden alınmıştır; ders başına 10 puan üzerinden.');
+ }
+}
+function exportSectionCSV(){
+ const r=window.currentSectionReport;if(!r){alert('Önce toplu rapor oluşturun.');return}
+ const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\uFEFF'+[r.headers,...r.rows].map(row=>row.map(esc).join(';')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(r.title||'toplu-rapor').toLocaleLowerCase('tr-TR').replace(/[^a-z0-9]+/g,'-')+'.csv';a.click();URL.revokeObjectURL(url);
+}
+function printSectionReport(){
+ const r=window.currentSectionReport;if(!r){alert('Önce toplu rapor oluşturun.');return}
+ const headers=r.headers.map(x=>'<th>'+safe(x)+'</th>').join(''),rows=r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+safe(v)+'</td>').join('')+'</tr>').join('');
+ const html='<main><header><b>DEĞİRMENLİKIZIK PROJE</b><h1>'+safe(r.title)+'</h1><p>'+safe(r.subtitle)+'</p></header><table><thead><tr>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table><footer>Değirmenlikızık Proje · Eğitim ve gelişim takip sistemi</footer></main>';
+ const css='*{box-sizing:border-box}body{font:10px Arial;color:#26394e;margin:20px}header{background:#f4eef1;border-bottom:3px solid #c6ad83;padding:18px;margin-bottom:16px}header b{letter-spacing:2px;color:#633548}h1{font:22px Georgia;margin:12px 0 4px}p{color:#667}table{width:100%;border-collapse:collapse;font-size:9px}th{background:#eee8ec;color:#593448}td,th{padding:7px;border:1px solid #ddd;text-align:left}tr:nth-child(even){background:#faf9f8}footer{margin-top:20px;border-top:1px solid #c6ad83;padding-top:8px;color:#778}@page{size:A4 landscape;margin:10mm}';
+ launchReportPrint(r.title,css,html);
 }
 function isReportableEtutRecord(x){const label=String(x?.session_label||'').toLocaleLowerCase('tr-TR');return !!label&&(!label.includes('serbest')||label.includes('serbest test etüt'));}
 function makeWeeklyGroupReport(){
