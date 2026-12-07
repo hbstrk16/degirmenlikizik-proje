@@ -422,7 +422,16 @@
       }
       const {error:periodError}=await supabaseClient.from(TABLES.periods).update({status:'approved'}).eq('id',state.period.id);
       if(periodError)throw periodError;
-      render(); setNotice('Öğretmen onayı tamamlandı. Raporlar arşivlendi. WhatsApp ve e-posta gönderimi için sağlayıcı hesaplarının yapılandırılması bekleniyor.','success');
+      render();
+      setNotice('Öğretmen onayı tamamlandı. WhatsApp ve e-posta gönderimi başlatılıyor…','info');
+      const {data:dispatch,error:dispatchError}=await supabaseClient.functions.invoke('dispatch-weekly-reports',{body:{period_id:state.period.id}});
+      if(dispatchError){
+        setNotice('Raporlar onaylandı ve arşivlendi; ancak veli gönderimi tamamlanamadı. Gönderim bağlantıları veya iletişim izinleri kontrol edilmeli. Ayrıntı: '+dispatchError.message,'error');
+      } else if(!dispatch?.success){
+        setNotice('Raporlar onaylandı. Gönderim sonuçları kontrol gerektiriyor: '+(dispatch?.failed_channels||0)+' başarısız, '+(dispatch?.skipped_channels||0)+' atlanan kanal.','error');
+      } else {
+        setNotice('Raporlar onaylandı ve veli gönderimleri tamamlandı. Gönderilen kanal sayısı: '+dispatch.sent_channels+'.','success');
+      }
     } catch (error) { console.error(error); setNotice('Onay işlemi tamamlanamadı: '+error.message,'error'); }
     finally { state.busy = false; }
   };
