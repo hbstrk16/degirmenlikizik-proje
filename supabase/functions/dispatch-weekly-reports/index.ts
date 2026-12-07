@@ -215,14 +215,14 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const finalPeriodStatus = failedCount || outcomes.some(x => x.status !== "sent") ? "needs_attention" : "sent";
+  const finalPeriodStatus = failedCount || skippedCount || outcomes.some(x => x.status !== "sent") ? "needs_attention" : "sent";
   await admin.from("weekly_report_periods").update({
     status: finalPeriodStatus,
     closed_at: period.closed_at ?? new Date().toISOString(),
   }).eq("id", periodId);
 
   return json({
-    success: failedCount === 0 && outcomes.every(x => x.status === "sent"),
+    success: failedCount === 0 && skippedCount === 0 && outcomes.every(x => x.status === "sent"),
     period_id: periodId,
     sent_channels: sentCount,
     skipped_channels: skippedCount,
