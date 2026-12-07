@@ -753,6 +753,19 @@ main{max-width:1200px}
 #parentReport .report-line strong{color:#294660;font-variant-numeric:tabular-nums}
 #parentReport .report-note{color:#738092;font-size:9.5px;line-height:1.55}
 #parentReport .report-insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #parentReport .report-insight-grid>div{display:block;min-width:0;padding:13px 14px;border:1px solid #e3e8ee;border-left:4px solid #b6a184;border-radius:10px;background:#f8fafc;line-height:1.55}
+ #parentReport .report-insight-grid span{display:block;margin:0 0 6px;color:#7b6b52;font-size:9px;font-weight:800;letter-spacing:.55px;line-height:1.4}
+ #parentReport .report-insight-grid b{display:block;margin:0 0 4px;color:#233d58;font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+ #parentReport .report-insight-grid small{display:block;color:#6f7d8e;font-size:10px;line-height:1.5}
+ #parentReport .report-overview{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+ #parentReport .report-metric{min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:76px}
+ #parentReport .report-metric small{line-height:1.4;overflow-wrap:anywhere}
+ #parentReport .report-metric b{line-height:1.2;overflow-wrap:anywhere}
+ #parentReport .report-line{min-width:0;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,.9fr);gap:10px}
+ #parentReport .report-line>*{min-width:0;overflow-wrap:anywhere}
+ #parentReport .report-section{break-inside:auto;page-break-inside:auto}
+ @media(max-width:700px){#parentReport .report-overview{grid-template-columns:repeat(2,minmax(0,1fr))}#parentReport .report-insight-grid{grid-template-columns:1fr}#parentReport .report-line{grid-template-columns:1fr;gap:3px}#parentReport .report-line strong{justify-self:stretch}}
+ @media print{#parentReport .report-overview{grid-template-columns:repeat(3,minmax(0,1fr))}#parentReport .report-insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#parentReport .report-line{grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,.9fr)}}
 #parentReport .report-insight-grid>div{padding:12px 13px;border:1px solid #e7ebef;border-left:3px solid #b6a184;border-radius:9px;background:#fafbfc}
 #parentReport .report-insight-grid span{display:block;color:#8b7960;font-size:8px;font-weight:800;letter-spacing:.6px}
 #parentReport .report-insight-grid b{display:block;color:#233d58;font-size:16px;margin:5px 0 3px}
@@ -1768,7 +1781,7 @@ function printSectionReport(){
  const r=window.currentSectionReport;if(!r){alert('Önce toplu rapor oluşturun.');return}
  const headers=r.headers.map(x=>'<th>'+safe(x)+'</th>').join(''),rows=r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+safe(v)+'</td>').join('')+'</tr>').join('');
  const html='<main><header><b>DEĞİRMENLİKIZIK PROJE</b><h1>'+safe(r.title)+'</h1><p>'+safe(r.subtitle)+'</p></header><table><thead><tr>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table><footer>Değirmenlikızık Proje · Eğitim ve gelişim takip sistemi</footer></main>';
- const css='*{box-sizing:border-box}body{font:10px Arial;color:#26394e;margin:20px}header{background:#f4eef1;border-bottom:3px solid #c6ad83;padding:18px;margin-bottom:16px}header b{letter-spacing:2px;color:#633548}h1{font:22px Georgia;margin:12px 0 4px}p{color:#667}table{width:100%;border-collapse:collapse;font-size:9px}th{background:#eee8ec;color:#593448}td,th{padding:7px;border:1px solid #ddd;text-align:left}tr:nth-child(even){background:#faf9f8}footer{margin-top:20px;border-top:1px solid #c6ad83;padding-top:8px;color:#778}@page{size:A4 landscape;margin:10mm}';
+ const css='*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:11px/1.5 Arial,sans-serif;color:#26394e;margin:0;padding:12mm;background:#fff}main{max-width:100%;margin:0 auto}header{background:linear-gradient(120deg,#243b55,#405b75);color:#fff;border-bottom:4px solid #b6a184;border-radius:12px;padding:22px 24px;margin-bottom:16px}header b{letter-spacing:2px;color:#fff;font-size:12px}h1{font:600 24px Georgia;margin:13px 0 5px;color:#fff}p{color:#66768a;line-height:1.5}header p{color:#e5ebf0;margin:0}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:10px}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th{background:#edf1f5;color:#344d67;font-size:9px}td,th{padding:8px 7px;border:1px solid #dfe5eb;text-align:left;overflow-wrap:anywhere}tr:nth-child(even){background:#f8fafc}footer{margin-top:20px;border-top:1px solid #b6a184;padding-top:10px;color:#778}@page{size:A4 landscape;margin:10mm}@media print{body{padding:0}}';
  launchReportPrint(r.title,css,html);
 }
 function isReportableEtutRecord(x){const label=String(x?.session_label||'').toLocaleLowerCase('tr-TR');return !!label&&(!label.includes('serbest')||label.includes('serbest test etüt'));}
