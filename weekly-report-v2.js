@@ -39,7 +39,7 @@
     const day = dateOnly(value);
     return day >= dateOnly(period.starts_at) && day <= dateOnly(period.ends_at);
   };
-  const studentName = id => (window.cache?.students || []).find(s => s.id === id)?.full_name || 'Öğrenci';
+  const studentName = id => (cache?.students || []).find(s => s.id === id)?.full_name || 'Öğrenci';
   const reportableEtut = row => {
     const label = String(row?.session_label || '').toLocaleLowerCase('tr-TR');
     const hasData = typeof window.hasStudyData === 'function'
@@ -49,7 +49,7 @@
   };
   const examTotal = exam => Number(exam.total_net ?? exam.net ?? 0);
   const getPeriodRow = async () => {
-    const client = window.supabaseClient;
+    const client = supabaseClient;
     const range = periodForNow();
     let { data, error } = await client.from(TABLES.periods).select('*')
       .eq('starts_at', range.starts_at).eq('ends_at', range.ends_at).maybeSingle();
@@ -180,6 +180,8 @@
     document.getElementById('w2-approve').addEventListener('click', approveReports);
     document.getElementById('w2-print-group').addEventListener('click', printGroupReport);
     document.getElementById('w2-students').addEventListener('click', event => {
+      const returnButton = event.target.closest('[data-save-return]');
+      if (returnButton) saveReturn(returnButton.dataset.saveReturn);
       const button = event.target.closest('[data-preview-report]');
       if (button) previewStudent(button.dataset.previewReport);
     });
@@ -189,12 +191,12 @@
     });
   };
   const readRows = async table => {
-    const { data, error } = await window.supabaseClient.from(table).select('*');
+    const { data, error } = await supabaseClient.from(table).select('*');
     if (error) throw error;
     return data || [];
   };
   const load = async () => {
-    const client = window.supabaseClient;
+    const client = supabaseClient;
     const [period, returns, contacts, reports, groups] = await Promise.all([
       getPeriodRow(),
       readRows(TABLES.returns),
@@ -213,10 +215,10 @@
   };
   const buildStudentPayload = student => {
     const id = student.id, p = state.period;
-    const work = (window.cache.work || []).filter(x => x.student_id === id && inPeriod(x.recorded_on, p) && reportableEtut(x));
-    const exams = (window.cache.exams || []).filter(x => x.student_id === id && inPeriod(x.exam_date || x.created_at, p)).sort((a,b) => String(a.exam_date || '').localeCompare(String(b.exam_date || '')));
-    const books = (window.cache.books || []).filter(x => x.student_id === id && inPeriod(x.recorded_on || x.created_at, p));
-    const attendance = (window.cache.attendance || []).filter(x => x.student_id === id && inPeriod(x.attendance_date, p));
+    const work = (cache.work || []).filter(x => x.student_id === id && inPeriod(x.recorded_on, p) && reportableEtut(x));
+    const exams = (cache.exams || []).filter(x => x.student_id === id && inPeriod(x.exam_date || x.created_at, p)).sort((a,b) => String(a.exam_date || '').localeCompare(String(b.exam_date || '')));
+    const books = (cache.books || []).filter(x => x.student_id === id && inPeriod(x.recorded_on || x.created_at, p));
+    const attendance = (cache.attendance || []).filter(x => x.student_id === id && inPeriod(x.attendance_date, p));
     const ret = state.returns.find(x => x.student_id === id) || null;
     const correct = work.reduce((n,x) => n + Number(x.correct || 0), 0);
     const wrong = work.reduce((n,x) => n + Number(x.wrong || 0), 0);
@@ -224,7 +226,7 @@
     const questionTarget = work.reduce((n,x) => n + Number(x.target_questions || 0), 0);
     const questions = work.reduce((n,x) => n + Number(x.total_questions || 0), 0);
     const latestExam = exams[exams.length - 1] || null;
-    const priorExams = (window.cache.exams || []).filter(x => x.student_id === id && new Date((x.exam_date || x.created_at || '') + 'T23:59:59') < new Date(p.starts_at)).sort((a,b) => String(a.exam_date || '').localeCompare(String(b.exam_date || '')));
+    const priorExams = (cache.exams || []).filter(x => x.student_id === id && new Date((x.exam_date || x.created_at || '') + 'T23:59:59') < new Date(p.starts_at)).sort((a,b) => String(a.exam_date || '').localeCompare(String(b.exam_date || '')));
     const previousExam = priorExams[priorExams.length - 1] || null;
     const examDelta = latestExam && previousExam ? examTotal(latestExam) - examTotal(previousExam) : null;
     return {
@@ -261,7 +263,7 @@
       '<h3>Öğretmen değerlendirmesi</h3><p>'+esc(evaluation || 'Değerlendirme bekleniyor')+'</p><h3>Gelecek hafta hedefi</h3><p>'+esc(goal || 'Hedef bekleniyor')+'</p></article>';
   };
   const groupPayload = () => {
-    const reports = (window.cache.students || []).map(s => ({ student:s, payload:buildStudentPayload(s) }));
+    const reports = (cache.students || []).map(s => ({ student:s, payload:buildStudentPayload(s) }));
     const total = key => reports.reduce((n,x) => n + Number(x.payload[key] || 0), 0);
     return {
       student_count: reports.length,
@@ -278,7 +280,7 @@
     };
   };
   const render = () => {
-    const students = window.cache?.students || [];
+    const students = cache?.students || [];
     const reports = state.reports;
     const reportMap = new Map(reports.map(x => [x.student_id,x]));
     const payloads = students.map(s => ({ s, p:reportMap.get(s.id) }));
@@ -292,8 +294,12 @@
       const study = data?.study || {};
       const reportStatus = p?.status || 'Henüz oluşturulmadı';
       const badge = ({draft:'Taslak',pending_review:'İnceleme bekliyor',approved:'Onaylandı',sent:'Gönderildi',needs_attention:'Kontrol gerekli'})[reportStatus] || reportStatus;
+      const ret = state.returns.find(x => x.student_id === s.id) || {};
+      const returnTime = ret.return_at ? new Date(ret.return_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}) : '';
+      const returnEditor = '<div class="w2-fields"><div><label>PAZAR İZİN DÖNÜŞ DURUMU</label><select data-return-status="'+esc(s.id)+'"><option value="on_time" '+(ret.return_status==='on_time'?'selected':'')+'>Zamanında geldi</option><option value="late" '+(ret.return_status==='late'?'selected':'')+'>Geç geldi</option><option value="absent" '+(ret.return_status==='absent'?'selected':'')+'>Gelmedi</option></select></div><div><label>DÖNÜŞ SAATİ</label><input type="time" data-return-time="'+esc(s.id)+'" value="'+esc(returnTime)+'"></div><div><label>İZİN DURUMU</label><select data-return-permission="'+esc(s.id)+'"><option value="permitted" '+(ret.permission_status==='permitted'?'selected':'')+'>İzinli</option><option value="unpermitted" '+(ret.permission_status==='unpermitted'?'selected':'')+'>İzinsiz</option><option value="not_applicable" '+(ret.permission_status==='not_applicable'?'selected':'')+'>Uygulanamaz</option></select></div><div><label>AÇIKLAMA</label><input data-return-note="'+esc(s.id)+'" value="'+esc(ret.note||'')+'" placeholder="Gerekirse açıklama"></div></div><button type="button" class="secondary" data-save-return="'+esc(s.id)+'">İzin dönüş kaydını kaydet</button>';
       return '<div class="w2-student"><div class="w2-student-head"><strong>'+esc(s.full_name)+'</strong><span class="w2-chip">'+esc(badge)+'</span></div>'+
         '<div class="w2-metrics"><span>Etüt: '+(study.sessions ?? '—')+'</span><span>Net: '+(study.net===undefined?'—':fmt(study.net))+'</span><span>Deneme: '+(data?.exams?.count ?? '—')+'</span><span>Kitap: '+(data?.reading?.count ?? '—')+'</span></div>'+
+        returnEditor+
         (p ? '<div class="w2-fields"><div><label>ÖĞRETMEN DEĞERLENDİRMESİ</label><textarea data-evaluation="'+esc(s.id)+'" placeholder="Bu haftaki çalışma disiplini, güçlü yönleri ve eksikleri…">'+esc(p.teacher_evaluation || '')+'</textarea></div><div><label>GELECEK HAFTA HEDEFİ</label><textarea data-goal="'+esc(s.id)+'" placeholder="Öğrencinin gelecek hafta tamamlaması gereken somut hedef…">'+esc(p.next_week_goal || '')+'</textarea></div></div><button type="button" class="secondary" data-preview-report="'+esc(s.id)+'">Rapor önizlemesi</button>' : '<p class="w2-small">Rapor oluşturulmayı bekliyor.</p>')+
         '</div>';
     }).join('') || '<p class="w2-small">Öğrenci kaydı bulunamadı.</p>';
@@ -307,7 +313,7 @@
   };
   const renderContacts = () => {
     const byStudent = new Map(state.contacts.map(x=>[x.student_id,x]));
-    document.getElementById('w2-contacts').innerHTML = (window.cache?.students || []).map(s => {
+    document.getElementById('w2-contacts').innerHTML = (cache?.students || []).map(s => {
       const c = byStudent.get(s.id) || {};
       return '<div class="w2-contact" data-contact-row="'+esc(s.id)+'"><strong>'+esc(s.full_name)+'</strong><div class="w2-contact-grid">'+
         '<div><label>VELİ ADI</label><input data-parent-name="'+esc(s.id)+'" value="'+esc(c.parent_name||'')+'" placeholder="Veli adı"></div>'+
@@ -327,11 +333,11 @@
     if (state.busy) return;
     state.busy = true; setNotice('Haftalık raporlar hazırlanıyor…');
     try {
-      await window.ensureTeacherSession();
-      const client = window.supabaseClient;
+      await ensureTeacherSession();
+      const client = supabaseClient;
       const existing = new Map(state.reports.map(x=>[x.student_id,x]));
       const records = [];
-      for (const student of (window.cache.students || [])) {
+      for (const student of (cache.students || [])) {
         const old = existing.get(student.id);
         if (old?.status === 'sent') { records.push(old); continue; }
         const payload = buildStudentPayload(student);
@@ -365,8 +371,8 @@
     if (state.busy) return;
     state.busy = true; setNotice('Öğretmen değerlendirmeleri kaydediliyor…');
     try {
-      await window.ensureTeacherSession();
-      const client = window.supabaseClient;
+      await ensureTeacherSession();
+      const client = supabaseClient;
       for (const report of state.reports) {
         const evaluation = document.querySelector('[data-evaluation="'+report.student_id+'"]')?.value?.trim() || '';
         const goal = document.querySelector('[data-goal="'+report.student_id+'"]')?.value?.trim() || '';
@@ -385,7 +391,7 @@
   };
   const approveReports = async () => {
     if (state.busy) return;
-    if (!state.reports.length || state.reports.length !== (window.cache.students || []).length) {
+    if (!state.reports.length || state.reports.length !== (cache.students || []).length) {
       setNotice('Önce bütün öğrenciler için haftalık raporları oluşturun.','error'); return;
     }
     const missing = state.reports.filter(x => {
@@ -397,12 +403,12 @@
     if (!confirm('Bütün öğrenci raporlarını öğretmen onayından geçirmek istiyor musunuz? Bu işlem raporları onaylı duruma alır; veli gönderimi sağlayıcı bağlantıları tamamlanınca yapılır.')) return;
     state.busy = true; setNotice('Raporlar onaylanıyor…');
     try {
-      await window.ensureTeacherSession();
-      const { data:{ user } } = await window.supabaseClient.auth.getUser();
+      await ensureTeacherSession();
+      const { data:{ user } } = await supabaseClient.auth.getUser();
       for (const report of state.reports) {
         const evaluation = document.querySelector('[data-evaluation="'+report.student_id+'"]')?.value?.trim() || report.teacher_evaluation;
         const goal = document.querySelector('[data-goal="'+report.student_id+'"]')?.value?.trim() || report.next_week_goal;
-        const { data, error } = await window.supabaseClient.from(TABLES.reports).update({
+        const { data, error } = await supabaseClient.from(TABLES.reports).update({
           teacher_evaluation:evaluation, next_week_goal:goal,
           html_snapshot:studentHtml(report.report_payload,evaluation,goal),
           status:'approved', reviewed_at:new Date().toISOString(), reviewed_by:user.id, updated_at:new Date().toISOString()
@@ -411,18 +417,36 @@
         Object.assign(report,data);
       }
       if (state.group) {
-        const {data,error}=await window.supabaseClient.from(TABLES.groups).update({status:'approved',reviewed_at:new Date().toISOString(),reviewed_by:user.id,updated_at:new Date().toISOString()}).eq('id',state.group.id).select('*').single();
+        const {data,error}=await supabaseClient.from(TABLES.groups).update({status:'approved',reviewed_at:new Date().toISOString(),reviewed_by:user.id,updated_at:new Date().toISOString()}).eq('id',state.group.id).select('*').single();
         if(error)throw error; state.group=data;
       }
-      const {error:periodError}=await window.supabaseClient.from(TABLES.periods).update({status:'approved'}).eq('id',state.period.id);
+      const {error:periodError}=await supabaseClient.from(TABLES.periods).update({status:'approved'}).eq('id',state.period.id);
       if(periodError)throw periodError;
       render(); setNotice('Öğretmen onayı tamamlandı. Raporlar arşivlendi. WhatsApp ve e-posta gönderimi için sağlayıcı hesaplarının yapılandırılması bekleniyor.','success');
     } catch (error) { console.error(error); setNotice('Onay işlemi tamamlanamadı: '+error.message,'error'); }
     finally { state.busy = false; }
   };
+  const saveReturn = async studentId => {
+    try {
+      await ensureTeacherSession();
+      const read = selector => document.querySelector(selector+'="'+studentId+'"]');
+      const return_status = read('[data-return-status')?.value || 'on_time';
+      const permission_status = read('[data-return-permission')?.value || 'permitted';
+      const time = read('[data-return-time')?.value || '';
+      const note = read('[data-return-note')?.value?.trim() || null;
+      if (return_status !== 'absent' && !time) throw new Error('Geliş veya geç geliş için dönüş saati girin.');
+      const day = dateOnly(state.period.starts_at);
+      const return_at = return_status === 'absent' ? null : new Date(day+'T'+time+':00').toISOString();
+      const payload = {period_id:state.period.id,student_id:studentId,return_status,return_at,permission_status,note,updated_at:new Date().toISOString()};
+      const {data,error}=await supabaseClient.from(TABLES.returns).upsert(payload,{onConflict:'period_id,student_id'}).select('*').single();
+      if(error)throw error;
+      state.returns=state.returns.filter(x=>x.student_id!==studentId).concat(data);
+      render(); setNotice(studentName(studentId)+' izin dönüş kaydı kaydedildi.','success');
+    } catch(error) { setNotice('İzin dönüş kaydı kaydedilemedi: '+error.message,'error'); }
+  };
   const saveContact = async studentId => {
     try {
-      await window.ensureTeacherSession();
+      await ensureTeacherSession();
       const read = selector => document.querySelector(selector+'="'+studentId+'"]');
       const parent_name = read('[data-parent-name')?.value?.trim() || null;
       const email = read('[data-parent-email')?.value?.trim() || null;
@@ -441,7 +465,7 @@
         whatsapp_consent_at:waConsent ? (old?.whatsapp_consent_at || new Date().toISOString()) : null,
         updated_at:new Date().toISOString()
       };
-      const {data,error}=await window.supabaseClient.from(TABLES.contacts).upsert(payload,{onConflict:'student_id'}).select('*').single();
+      const {data,error}=await supabaseClient.from(TABLES.contacts).upsert(payload,{onConflict:'student_id'}).select('*').single();
       if(error)throw error;
       state.contacts=state.contacts.filter(x=>x.student_id!==studentId).concat(data);
       renderContacts(); setNotice(studentName(studentId)+' veli iletişim bilgileri kaydedildi.','success');
@@ -466,7 +490,7 @@
     printHtml('Haftalık Grup Raporu',state.group.html_snapshot);
   };
   const refresh = async () => {
-    if (!window.supabaseClient || window.currentProfile?.role !== 'teacher' || !document.getElementById('weekly-report-v2-root')) return;
+    if (!supabaseClient || currentProfile?.role !== 'teacher' || !document.getElementById('weekly-report-v2-root')) return;
     await load();
   };
   injectStyles(); mount();
