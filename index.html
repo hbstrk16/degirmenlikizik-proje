@@ -1830,7 +1830,7 @@ function makeWeeklyGroupReport(){
  section('05 · KİTAP OKUMA TAKİBİ','<div class="report-table-head weekly-book-head"><span>ÖĞRENCİ</span><span>TARİH</span><span>KİTAP / METİN</span><span>OKUNAN SAYFA</span><span>DURUM</span></div>'+(bookRows||noData))+
  section('06 · DEVAM VE KATILIM','<div class="report-table-head weekly-attendance-head"><span>ÖĞRENCİ</span><span>TARİH</span><span>DURUM</span><span>AÇIKLAMA</span></div>'+(attendanceRows||noData)+'<p class="report-note">Devamsızlık toplamı tam gün ve yarım gün devamsızlık kayıtlarını; geç kalma sayısı ise “Geç geldi” kayıtlarını kapsar.</p>')+
  '<div class="report-footer"><p>Her öğrencinin gelişimi; düzenli takip, emek ve iş birliğiyle güçlenir.</p><div><span>Öğretmen</span><span>Yönetim</span></div><small>Değirmenlikızık Proje · Haftalık grup gelişim raporu</small></div>';
- $('reportout').innerHTML='<div class="report-actions"><span>Grup raporu · '+active.length+' / '+students.length+' öğrencide veri girişi</span><button type="button" onclick="printParentReport()">Grup Raporunu Yazdır / PDF Kaydet</button></div><div id="parentReport">'+html+'</div>';
+ $('reportout').innerHTML='<div class="report-actions"><span>Grup raporu · '+active.length+' / '+students.length+' öğrencide veri girişi</span><button type="button" onclick="printParentReport()">Grup Raporunu Yazdır / PDF Kaydet</button></div><div id="parentReport" data-report-kind="group">'+html+'</div>';
  const groupPrintButton=$('reportout').querySelector('.report-actions button');
  if(groupPrintButton){groupPrintButton.removeAttribute('onclick');groupPrintButton.addEventListener('click',function(){try{printParentReport()}catch(error){console.error('Grup raporu yazdırma hatası:',error);alert('PDF işlemi başlatılamadı: '+(error&&error.message?error.message:'Bilinmeyen hata'))}})}
 }
@@ -1882,7 +1882,7 @@ function makeReport(){
  section('04 · DEVAMSIZLIK','<div class="report-table-head"><span>Tarih</span><span>Durum</span><span>Açıklama</span></div>'+(attendanceRows||'<p class="report-empty">Bu dönemde devamsızlık kaydı bulunmuyor.</p>')+'<p class="report-note">Tam gün: '+(attendanceCounts['Tam gün devamsız']||0)+' • Yarım gün: '+(attendanceCounts['Yarım gün devamsız']||0)+' • Geç geldi: '+(attendanceCounts['Geç geldi']||0)+' • İzinli: '+(attendanceCounts['İzinli']||0)+'</p>')+
  section('05 · CUMARTESİ DERS DİNLEME VE KATILIM',(ratingRows||'<p class="report-empty">Bu dönemde ders dinleme puanı bulunmuyor.</p>')+'<p class="report-note">Puanlar her ders için 10 üzerinden değerlendirilmiştir. Ortalama yalnızca puan girilen dersler üzerinden hesaplanır.</p>')+
  '<div class="report-footer"><p>Öğrencimizin gelişimini düzenli takip ediyor, emek ve gayretini destekliyoruz.</p><div><span>Öğretmen</span><span>Veli</span></div><small>Değirmenlikızık Proje • Öğrenci gelişim karnesi</small></div>';
- $('reportout').innerHTML='<div class="report-actions"><span>Veliyle paylaşmaya hazır gelişim karnesi</span><button type="button" onclick="printParentReport()">Veli Karnesini Yazdır / PDF Kaydet</button></div><div id="parentReport">'+html+'</div>';
+ $('reportout').innerHTML='<div class="report-actions"><span>Veliyle paylaşmaya hazır gelişim karnesi</span><button type="button" onclick="printParentReport()">Veli Karnesini Yazdır / PDF Kaydet</button></div><div id="parentReport" data-report-kind="individual">'+html+'</div>';
 }
 function printParentReport(){
  const content=$('parentReport');if(!content){alert('Önce raporu oluşturun.');return}
@@ -1938,8 +1938,45 @@ function printParentReport(){
  #parentReport .weekly-student-head{font-size:8.5px}
 }@media print{body{margin:0;padding:0;background:#fff}.report-head,.report-section,.report-metric,.report-exam-card,.lesson-rating-card,.report-line{break-inside:avoid;page-break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
  styles+=`@page{size:A4 portrait;margin:9mm}html,body{width:100%;min-height:100%;background:#fff}.report-head{break-after:avoid;page-break-after:avoid}.report-overview{break-inside:avoid;page-break-inside:avoid}.report-section{break-inside:auto;page-break-inside:auto}.report-section h3,.report-table-head{break-after:avoid;page-break-after:avoid}.report-line,.report-exam-card,.lesson-rating-card,.report-footer{break-inside:avoid;page-break-inside:avoid}.report-footer{margin-top:14px}.report-note{orphans:2;widows:2}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
- const isGroupReport=($('reportScope')?.value||'group')==='group';
+
+ const isGroupReport=content.dataset.reportKind==='group';
  styles=styles.replace(/A4 portrait/g,isGroupReport?'A4 landscape':'A4 portrait');
+ styles+=`
+/* Final PDF layout overrides: applied after legacy styles */
+html,body{font-family:Arial,sans-serif!important;color:#26384b!important;font-size:11px!important;line-height:1.5!important;background:#fff!important}
+#parentReport{display:block!important;width:100%!important;max-width:100%!important;color:#26384b!important}
+#parentReport .report-head{display:block!important;background:#263f59!important;color:#fff!important;border:0!important;border-bottom:5px solid #b6a184!important;border-radius:12px!important;padding:22px 25px!important;margin:0 0 14px!important;box-shadow:none!important}
+#parentReport .report-brand{font-size:12px!important;letter-spacing:1.7px!important;color:#fff!important}
+#parentReport .report-brand small{display:block!important;color:#e1e8ee!important;font-size:9px!important;margin-top:4px!important}
+#parentReport .report-tag{display:inline-block!important;margin:14px 0 7px!important;padding:5px 9px!important;border:1px solid #c9b58f!important;border-radius:20px!important;color:#f2e6d2!important;font-size:9px!important;letter-spacing:1px!important}
+#parentReport .report-head h2{display:block!important;margin:7px 0!important;color:#fff!important;font-size:27px!important;line-height:1.2!important}
+#parentReport .report-head p{display:block!important;color:#e3eaf0!important;font-size:11px!important;line-height:1.5!important}
+#parentReport .report-overview{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;margin:12px 0 16px!important}
+#parentReport .report-metric{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;min-height:68px!important;padding:10px 12px!important;background:#f7f8fa!important;border:1px solid #e1e6ec!important;border-top:3px solid #b6a184!important;border-radius:9px!important;box-shadow:none!important}
+#parentReport .report-metric small{display:block!important;margin:0 0 5px!important;color:#718095!important;font-size:8px!important;font-weight:700!important;letter-spacing:.4px!important;line-height:1.35!important}
+#parentReport .report-metric b{display:block!important;color:#263f59!important;font-size:20px!important;line-height:1.2!important;font-weight:750!important;overflow-wrap:anywhere!important}
+#parentReport .report-section{display:block!important;clear:both!important;margin:11px 0!important;padding:13px 15px!important;background:#fff!important;border:1px solid #e1e6ec!important;border-radius:10px!important;box-shadow:none!important;break-inside:auto!important;page-break-inside:auto!important}
+#parentReport .report-section h3{display:block!important;margin:0 0 10px!important;padding:0 0 8px!important;border:0!important;border-bottom:1px solid #e7e2d8!important;color:#2d465f!important;font-family:Arial,sans-serif!important;font-size:13px!important;font-weight:800!important;line-height:1.4!important;letter-spacing:.3px!important}
+#parentReport .report-insight-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;align-items:stretch!important}
+#parentReport .report-insight-grid>div{display:block!important;min-width:0!important;padding:11px 12px!important;background:#f8fafc!important;border:1px solid #e2e7ed!important;border-left:3px solid #b6a184!important;border-radius:8px!important;line-height:1.45!important}
+#parentReport .report-insight-grid span{display:block!important;margin:0 0 5px!important;color:#7a6b52!important;font-size:8px!important;font-weight:800!important;letter-spacing:.45px!important;line-height:1.35!important}
+#parentReport .report-insight-grid b{display:block!important;margin:0 0 4px!important;color:#2b465f!important;font-size:15px!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+#parentReport .report-insight-grid small{display:block!important;margin:0!important;color:#6e7c8c!important;font-size:9px!important;line-height:1.45!important}
+#parentReport .report-table-head,#parentReport .report-line{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,.9fr)!important;gap:8px!important;align-items:start!important}
+#parentReport .report-table-head{padding:7px 8px!important;background:#f1f4f7!important;border-radius:5px!important;color:#68788a!important;font-size:8px!important;font-weight:800!important;line-height:1.4!important}
+#parentReport .report-line{padding:8px!important;border-bottom:1px solid #edf0f3!important;color:#35485c!important;font-size:9px!important;line-height:1.45!important}
+#parentReport .report-line>*{display:block!important;min-width:0!important;overflow-wrap:anywhere!important}
+#parentReport .report-line b{color:#304a63!important;font-weight:700!important}
+#parentReport .report-line span{color:#68788a!important}
+#parentReport .report-line strong{color:#263f59!important;text-align:left!important;justify-self:stretch!important;width:auto!important}
+#parentReport .report-note,#parentReport .report-empty{display:block!important;margin:8px 0 0!important;padding-top:7px!important;color:#6f7e8e!important;font-size:8.5px!important;line-height:1.5!important;border-top:1px solid #edf0f3!important}
+#parentReport .report-exam-card,#parentReport .lesson-rating-card{display:block!important;margin:8px 0!important;padding:10px!important;border:1px solid #e1e6ec!important;border-radius:8px!important;background:#fbfcfd!important;break-inside:avoid!important}
+#parentReport .report-footer{display:block!important;margin-top:15px!important;padding:12px!important;border-top:2px solid #b6a184!important;color:#5e6e80!important;text-align:center!important;font-size:9px!important}
+#parentReport .report-footer>div{display:flex!important;justify-content:space-between!important;gap:15px!important;margin:18px 10px 10px!important}
+#parentReport .report-footer>div span{width:40%!important;border-top:1px solid #aab4bf!important;padding-top:6px!important}
+@media(max-width:700px){#parentReport .report-overview{grid-template-columns:repeat(2,minmax(0,1fr))!important}#parentReport .report-insight-grid{grid-template-columns:1fr!important}}
+@media print{#parentReport .report-overview{grid-template-columns:repeat(3,minmax(0,1fr))!important}#parentReport .report-insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+`;
  launchReportPrint(isGroupReport?'Grup Değerlendirme Raporu':'Öğrenci Gelişim Karnesi',styles,content.innerHTML);
 }
 
