@@ -353,7 +353,7 @@
           period_id:state.period.id, student_id:student.id, report_payload:payload,
           html_snapshot:studentHtml(payload,oldEval,oldGoal),
           teacher_evaluation:oldEval, next_week_goal:oldGoal,
-          status:old?.status === 'approved' ? 'approved' : 'draft'
+          status:old?.status === 'sent' ? 'sent' : 'draft'
         }, { onConflict:'period_id,student_id' }).select('*').single();
         if (error) throw error;
         records.push(data);
@@ -361,7 +361,7 @@
       const gp = groupPayload();
       const { data:group, error:groupError } = await client.from(TABLES.groups).upsert({
         period_id:state.period.id, report_payload:gp, html_snapshot:groupHtml(gp),
-        status:state.group?.status === 'approved' ? 'approved' : 'draft'
+        status:'draft'
       }, { onConflict:'period_id' }).select('*').single();
       if (groupError) throw groupError;
       state.reports = records; state.group = group;
