@@ -1956,7 +1956,7 @@ function openStudentDetail(id){
   const goal=Number(target?.[key+'_net_target']||0),goalPct=goal>0&&latest?Math.round(latest.net/goal*100):null;
   const change=delta===null?'—':(delta>0?'+':'')+delta.toFixed(2).replace('.',',');
   const status=delta===null?'İlk kayıt':delta>0?'Yükseliş':delta<0?'Düşüş':'Aynı';
-  return '<tr><td class="work-name">'+name+'</td><td><b>'+latest.net.toFixed(2).replace('.',',')+'</b></td><td>'+(previous?previous.net.toFixed(2).replace('.',','):'—')+'</td><td>'+change+'<br><small>'+status+'</small></td><td><b>'+Math.round(pct)+'%</b>'+(goalPct===null?'':'<br><small>Hedefin %'+goalPct+'’i</small>')+'</td></tr>';
+  return '<tr><td class="work-name">'+name+'</td><td><b>'+latest.net.toFixed(2).replace('.',',')+'</b></td><td>'+(previous?previous.net.toFixed(2).replace('.',','):'—')+'</td><td>'+change+'<br><small>'+status+'</small></td><td><b>'+Math.round(pct)+'%</b><div style="height:6px;min-width:54px;margin-top:5px;border-radius:8px;background:#e9edf2;overflow:hidden"><span style="display:block;height:100%;width:'+Math.round(pct)+'%;background:#7b2942;border-radius:8px"></span></div>'+(goalPct===null?'':'<br><small>Hedefin %'+goalPct+'’i</small>')+'</td></tr>';
  }).join('')+'</tbody></table></div><p class="muted">Başarı yüzdesi son denemedeki ders netinin soru sayısına oranıdır. Değişim son iki denemenin net farkıdır.</p>':'<p class="muted">Ders ders başarı yüzdesi ve net gelişimini görmek için en az bir deneme sonucu girilmelidir.</p>';
  const insightHtml=exams.length?(()=>{
   const stats=subjects.map(([name,key,limit])=>{
