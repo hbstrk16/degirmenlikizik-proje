@@ -1564,11 +1564,11 @@ async function saveSaturdayRatings(){
 function renderWorkTable(){
  const chosen=selectedWorkSlot();if(!chosen){$('workTable').innerHTML='<p class="muted">Önce programdan bir etüt seçin.</p>';return}
  const [label,subject,duration]=chosen.slot,session=label+' • '+duration;
- $('workSessionInfo').textContent=chosen.date+' • '+session+' • '+cache.students.length+' öğrenci • Yalnızca doğru ve yanlış sayıları girilir; net otomatik hesaplanır.';
+ $('workSessionInfo').textContent=chosen.date+' • '+session+' • '+cache.students.length+' öğrenci • Doğru ve yanlış sayılarını girin; net otomatik hesaplanır. İsterseniz her öğrenciye veli ve öğrenci ekranında görünecek kısa öğretmen notu ekleyin.';
  const records=cache.work.filter(w=>w.recorded_on===chosen.date&&w.session_label===session);
- $('workTable').innerHTML='<div id="workSessionSummary" class="stats" style="margin-bottom:12px"></div><div class="work-table-wrap"><table class="work-table"><thead><tr><th>Öğrenci</th><th>Doğru</th><th>Yanlış</th><th>Net</th></tr></thead><tbody>'+[...cache.students].sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'tr')).map(s=>{
+ $('workTable').innerHTML='<div id="workSessionSummary" class="stats" style="margin-bottom:12px"></div><div class="work-table-wrap"><table class="work-table"><thead><tr><th>Öğrenci</th><th>Doğru</th><th>Yanlış</th><th>Net</th><th>Öğretmen notu</th></tr></thead><tbody>'+[...cache.students].sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'tr')).map(s=>{
  const rec=records.find(w=>w.student_id===s.id),correct=rec?.correct??'',wrong=rec?.wrong??'',valid=correct!==''&&wrong!==''&&Number.isInteger(Number(correct))&&Number.isInteger(Number(wrong))&&Number(correct)>=0&&Number(wrong)>=0,net=valid?(Number(correct)-Number(wrong)/3).toFixed(2).replace('.',','):'—';
- return '<tr data-student="'+safe(s.id)+'" data-record="'+safe(rec?.id||'')+'"><td class="work-name">'+safe(s.full_name)+'</td><td><input aria-label="'+safe(s.full_name)+' doğru" class="wt-correct" type="number" min="0" step="1" value="'+(correct===''?'':safe(correct))+'" placeholder="—"></td><td><input aria-label="'+safe(s.full_name)+' yanlış" class="wt-wrong" type="number" min="0" step="1" value="'+(wrong===''?'':safe(wrong))+'" placeholder="—"></td><td class="wt-net">'+net+'</td></tr>';
+ return '<tr data-student="'+safe(s.id)+'" data-record="'+safe(rec?.id||'')+'"><td class="work-name">'+safe(s.full_name)+'</td><td><input aria-label="'+safe(s.full_name)+' doğru" class="wt-correct" type="number" min="0" step="1" value="'+(correct===''?'':safe(correct))+'" placeholder="—"></td><td><input aria-label="'+safe(s.full_name)+' yanlış" class="wt-wrong" type="number" min="0" step="1" value="'+(wrong===''?'':safe(wrong))+'" placeholder="—"></td><td class="wt-net">'+net+'</td><td><input aria-label="'+safe(s.full_name)+' öğretmen notu" class="wt-note" type="text" maxlength="250" value="'+safe(rec?.teacher_note||'')+'" placeholder="İsteğe bağlı kısa değerlendirme" style="min-width:190px"></td></tr>';
  }).join('')+'</tbody></table></div><p class="muted">Net = doğru − yanlış / 3.</p>';
  $('workTable').querySelectorAll('tbody tr').forEach(tr=>{const update=()=>{const c=tr.querySelector('.wt-correct').value,w=tr.querySelector('.wt-wrong').value,valid=c!==''&&w!==''&&[c,w].every(v=>Number.isInteger(Number(v)))&&Number(c)>=0&&Number(w)>=0;tr.querySelector('.wt-net').textContent=valid?(Number(c)-Number(w)/3).toFixed(2).replace('.',','):'—';updateWorkSessionSummary()};tr.querySelectorAll('.wt-correct,.wt-wrong').forEach(el=>el.addEventListener('input',update));update()});
  updateWorkSessionSummary();
@@ -1598,7 +1598,7 @@ async function saveWorkBatch(){
   if(![correct,wrong].every(Number.isInteger)||correct<0||wrong<0){alert('Doğru ve yanlış sayıları sıfır veya pozitif tam sayı olmalıdır.');return}
   const total=correct+wrong,blank=0;
   const studentId=tr.dataset.student,existing=cache.work.find(w=>w.student_id===studentId&&w.recorded_on===chosen.date&&w.session_label===session);
-  payloads.push({student_id:studentId,subject,total_questions:total,correct,wrong,blank,teacher_note:existing?.teacher_note??null,recorded_on:chosen.date,status:'Tamamlandı',session_label:session});
+  payloads.push({student_id:studentId,subject,total_questions:total,correct,wrong,blank,teacher_note:val('wt-note')||existing?.teacher_note||null,recorded_on:chosen.date,status:'Tamamlandı',session_label:session});
  }
  if(!payloads.length){alert('Kaydedilecek bir öğrenci bilgisi bulunamadı.');return}
  const btn=$('saveWorkBatch');if(btn.disabled)return;btn.disabled=true;btn.textContent='Kaydediliyor...';
