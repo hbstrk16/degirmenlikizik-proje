@@ -2071,7 +2071,32 @@ function openStudentDetail(id){
   const evaluation='<p><b>Öğretmen değerlendirmesi:</b> Son deneme toplamı '+total.toFixed(2).replace('.',',')+' net. '+(strong.length?'Güçlü dersler: '+strong.map(x=>x.name).join(', ')+'. ':'')+(weak.length?'Öncelikli gelişim alanları: '+weak.map(x=>x.name).join(', ')+'. ':'')+'Öneri: '+advice+'. Sonraki denemede bu derslerin net değişimi yeniden kontrol edilmeli.</p>';
   return '<div class="card"><h3>Güçlü yönler</h3>'+strongHtml+'</div><div class="card"><h3>Geliştirilmesi gereken dersler</h3>'+weakHtml+'</div><div class="card"><h3>Öğretmen değerlendirmesi ve öneri</h3>'+evaluation+'<p class="muted">Otomatik değerlendirme son deneme netleri ve önceki denemeyle karşılaştırma üzerinden oluşturulur; öğretmenin bireysel gözleminin yerine geçmez.</p></div>';
  })():'<div class="card"><h3>Güçlü yönler ve öğretmen değerlendirmesi</h3><p class="muted">Bu değerlendirme için önce en az bir deneme sonucu girilmelidir.</p></div>';
- $('studentDetailContent').innerHTML='<div class="report-actions student-card-actions"><span>Veliyle paylaşılabilir gelişim karnesi</span><button type="button" data-student-id="'+safe(id)+'" onclick="printStudentProgressCard(this.dataset.studentId)">Karnesini PDF hazırla</button></div><div class="card"><h3>Öğrenci bilgileri</h3>'+row('Ad Soyad',s.full_name,'Sınıf: '+s.grade)+'</div><div class="card"><h3>Etüt Takibi özeti</h3><div class="stats"><div class="stat"><small>Toplam doğru</small><strong>'+c+'</strong></div><div class="stat"><small>Toplam yanlış</small><strong>'+w+'</strong></div><div class="stat"><small>Toplam net</small><strong>'+workNet.toFixed(2).replace('.',',')+'</strong></div></div><p class="muted">Etüt kaydı: '+work.length+'</p>'+workHtml+'</div>'+totalTrendHtml+'<div class="card"><h3>Ders ders başarı ve net gelişimi</h3>'+performanceHtml+'</div>'+longTermHtml+insightHtml+'<div class="card"><h3>Deneme sonuçları</h3>'+examHtml+'</div><div class="card"><h3>Öğrenci hedefleri</h3>'+targetHtml+'</div><div class="card"><h3>Haftalık rapor</h3><p class="muted">Bu öğrenci için tarih aralığı seçerek haftalık rapor oluşturabilirsin.</p><button type="button" class="full" onclick="openStudentWeeklyReport(\''+id+'\')">Bu öğrencinin raporunu aç</button></div>';
+ const weeklyPlanHtml=exams.length?(()=>{
+  const latest=exams[0],previous=exams[1],today=new Date();today.setHours(12,0,0,0);
+  const since=new Date(today);since.setDate(since.getDate()-6);
+  const recentWork=work.filter(x=>{const d=new Date(String(x.recorded_on||'').slice(0,10)+'T12:00:00');return !isNaN(d)&&d>=since&&d<=today});
+  const stats=subjects.map(([name,key,limit])=>{
+   const net=Number(latest[key+'_correct']||0)-Number(latest[key+'_wrong']||0)/3;
+   const prev=previous?Number(previous[key+'_correct']||0)-Number(previous[key+'_wrong']||0)/3:null;
+   const studyCount=recentWork.filter(x=>String(x.subject||'').toLocaleLowerCase('tr-TR')===name.toLocaleLowerCase('tr-TR')).length;
+   return {name,key,net,pct:net/limit*100,delta:prev===null?null:net-prev,studyCount};
+  });
+  const priority=stats.slice().sort((a,b)=>{
+   const aScore=a.pct+(a.delta!==null&&a.delta<0? -10:0)+(a.studyCount===0?-5:0);
+   const bScore=b.pct+(b.delta!==null&&b.delta<0? -10:0)+(b.studyCount===0?-5:0);
+   return aScore-bScore;
+  }).slice(0,2);
+  const dateLabel=d=>d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+  const schedule=[];
+  for(let offset=0;offset<7;offset++){
+   const d=new Date(today);d.setDate(d.getDate()+offset);
+   const slots=(etutProgram[d.getDay()]||[]).filter(slot=>priority.some(p=>p.name===slot[1])&&!String(slot[0]).toLocaleLowerCase('tr-TR').includes('serbest'));
+   slots.forEach(slot=>schedule.push('<div class="entry"><b>'+safe(slot[1])+'</b><small>'+safe(dateLabel(d))+' • '+safe(slot[0])+' • '+safe(slot[2])+'</small></div>'));
+  }
+  const priorityRows=priority.map(p=>row(p.name,'Son deneme başarısı: %'+Math.round(p.pct)+(p.delta===null?'':' • Net değişimi: '+(p.delta>0?'+':'')+p.delta.toFixed(2).replace('.',',')), 'Son 7 gün etüt kaydı: '+p.studyCount+' • Yanlış yapılan kazanımları analiz et, ardından hedefli soru çözümü uygula.')).join('');
+  return '<div class="card"><h3>Öğrenciye özel haftalık çalışma önerisi</h3><p class="muted">Son deneme performansı ve son 7 günlük etüt kayıtlarına göre önceliklendirilen iki ders.</p>'+priorityRows+(schedule.length?'<h4>Mevcut programdaki ilgili etütler</h4>'+schedule.join(''):'<p class="muted">Öncelikli dersler için önümüzdeki 7 günlük mevcut programda eşleşen etüt görünmüyor. Öğretmen uygun gördüğü takvime ekleyebilir.</p>')+'<p class="muted">Bu bölüm öneri niteliğindedir. Programdaki oturumlar mevcut haftalık çizelgeden alınır; yeni etüt veya öğrenci kaydı oluşturulmaz. Öğretmen planı gözden geçirerek uygular.</p></div>';
+ })():'<div class="card"><h3>Öğrenciye özel haftalık çalışma önerisi</h3><p class="muted">Öneri oluşturmak için en az bir deneme sonucu girilmelidir.</p></div>';
+ $('studentDetailContent').innerHTML='<div class="report-actions student-card-actions"><span>Veliyle paylaşılabilir gelişim karnesi</span><button type="button" data-student-id="'+safe(id)+'" onclick="printStudentProgressCard(this.dataset.studentId)">Karnesini PDF hazırla</button></div><div class="card"><h3>Öğrenci bilgileri</h3>'+row('Ad Soyad',s.full_name,'Sınıf: '+s.grade)+'</div><div class="card"><h3>Etüt Takibi özeti</h3><div class="stats"><div class="stat"><small>Toplam doğru</small><strong>'+c+'</strong></div><div class="stat"><small>Toplam yanlış</small><strong>'+w+'</strong></div><div class="stat"><small>Toplam net</small><strong>'+workNet.toFixed(2).replace('.',',')+'</strong></div></div><p class="muted">Etüt kaydı: '+work.length+'</p>'+workHtml+'</div>'+totalTrendHtml+'<div class="card"><h3>Ders ders başarı ve net gelişimi</h3>'+performanceHtml+'</div>'+longTermHtml+insightHtml+weeklyPlanHtml+'<div class="card"><h3>Deneme sonuçları</h3>'+examHtml+'</div><div class="card"><h3>Öğrenci hedefleri</h3>'+targetHtml+'</div><div class="card"><h3>Haftalık rapor</h3><p class="muted">Bu öğrenci için tarih aralığı seçerek haftalık rapor oluşturabilirsin.</p><button type="button" class="full" onclick="openStudentWeeklyReport(\''+id+'\')">Bu öğrencinin raporunu aç</button></div>';
  show('studentDetail',document.querySelector('.tabs .tab:nth-child(2)'));
 }
 function printStudentProgressCard(id){
