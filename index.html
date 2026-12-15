@@ -2080,6 +2080,8 @@ function openStudentDetail(id){
  const target=cache.targets.find(x=>x.student_id===id);
  const subjects=[['Türkçe','turkish',20],['Matematik','math',20],['Fen Bilimleri','science',20],['İnkılap','revolution',10],['Din Kültürü','religion',10],['İngilizce','english',10]];
  const c=work.reduce((n,x)=>n+Number(x.correct||0),0),w=work.reduce((n,x)=>n+Number(x.wrong||0),0),workNet=work.reduce((n,x)=>n+Number(x.net??(Number(x.correct||0)-Number(x.wrong||0)/3)),0);
+ const parentMessage=buildParentMessage(s,work,exams,target);
+ const parentMessageHtml='<div class="card"><h3>Veliye bilgilendirme mesajı</h3><p class="muted">Öğrencinin kayıtlı verilerinden taslak oluşturuldu. Göndermeden önce mesajı kontrol edip düzenleyebilirsin.</p><textarea id="parentMessageDraft" rows="9" style="width:100%;min-height:190px">'+safe(parentMessage)+'</textarea><div class="report-actions" style="margin-top:10px"><button type="button" class="secondary" onclick="copyParentMessage()">Mesajı kopyala</button><button type="button" onclick="shareParentMessage()">WhatsApp ile paylaş</button></div><p id="parentMessageStatus" class="muted" aria-live="polite">Mesaj otomatik gönderilmez; paylaşım son onayınızla yapılır.</p></div>';
  const workHtml=work.length?work.map(x=>row(x.subject||'Etüt',String(x.recorded_on||''),Number(x.correct||0)+' doğru • '+Number(x.wrong||0)+' yanlış • '+Number(x.net||0).toFixed(2)+' net')).join(''):'<p class="muted">Henüz etüt kaydı yok.</p>';
  const examHtml=exams.length?exams.map(e=>row(e.name||'Deneme',e.exam_date||'Tarih yok',calculateExamTotalNet(e).toFixed(2)+' net')).join(''):'<p class="muted">Henüz deneme kaydı yok.</p>';
  const targetHtml=target?subjects.map(([n,k])=>row(n,'Doğru hedefi: '+Number(target[k+'_correct_target']||0)+' • Yanlış hedefi: '+Number(target[k+'_wrong_target']||0),'Net hedefi: '+Number(target[k+'_net_target']||0).toFixed(2))).join(''):'<p class="muted">Henüz öğrenci hedefi belirlenmedi.</p>';
@@ -2158,8 +2160,35 @@ function openStudentDetail(id){
   const priorityRows=priority.map(p=>row(p.name,'Son deneme başarısı: %'+Math.round(p.pct)+(p.delta===null?'':' • Net değişimi: '+(p.delta>0?'+':'')+p.delta.toFixed(2).replace('.',',')), 'Son 7 gün etüt kaydı: '+p.studyCount+' • Yanlış yapılan kazanımları analiz et, ardından hedefli soru çözümü uygula.')).join('');
   return '<div class="card"><h3>Öğrenciye özel haftalık çalışma önerisi</h3><p class="muted">Son deneme performansı ve son 7 günlük etüt kayıtlarına göre önceliklendirilen iki ders.</p>'+priorityRows+(schedule.length?'<h4>Mevcut programdaki ilgili etütler</h4>'+schedule.join(''):'<p class="muted">Öncelikli dersler için önümüzdeki 7 günlük mevcut programda eşleşen etüt görünmüyor. Öğretmen uygun gördüğü takvime ekleyebilir.</p>')+'<p class="muted">Bu bölüm öneri niteliğindedir. Programdaki oturumlar mevcut haftalık çizelgeden alınır; yeni etüt veya öğrenci kaydı oluşturulmaz. Öğretmen planı gözden geçirerek uygular.</p></div>';
  })():'<div class="card"><h3>Öğrenciye özel haftalık çalışma önerisi</h3><p class="muted">Öneri oluşturmak için en az bir deneme sonucu girilmelidir.</p></div>';
- $('studentDetailContent').innerHTML='<div class="report-actions student-card-actions"><span>Veliyle paylaşılabilir gelişim karnesi</span><button type="button" data-student-id="'+safe(id)+'" onclick="printStudentProgressCard(this.dataset.studentId)">Karnesini PDF hazırla</button></div><div class="card"><h3>Öğrenci bilgileri</h3>'+row('Ad Soyad',s.full_name,'Sınıf: '+s.grade)+'</div><div class="card"><h3>Etüt Takibi özeti</h3><div class="stats"><div class="stat"><small>Toplam doğru</small><strong>'+c+'</strong></div><div class="stat"><small>Toplam yanlış</small><strong>'+w+'</strong></div><div class="stat"><small>Toplam net</small><strong>'+workNet.toFixed(2).replace('.',',')+'</strong></div></div><p class="muted">Etüt kaydı: '+work.length+'</p>'+workHtml+'</div>'+totalTrendHtml+goalAnalysisHtml+'<div class="card"><h3>Ders ders başarı ve net gelişimi</h3>'+performanceHtml+'</div>'+longTermHtml+insightHtml+weeklyPlanHtml+'<div class="card"><h3>Deneme sonuçları</h3>'+examHtml+'</div><div class="card"><h3>Öğrenci hedefleri</h3>'+targetHtml+'</div><div class="card"><h3>Haftalık rapor</h3><p class="muted">Bu öğrenci için tarih aralığı seçerek haftalık rapor oluşturabilirsin.</p><button type="button" class="full" onclick="openStudentWeeklyReport(\''+id+'\')">Bu öğrencinin raporunu aç</button></div>';
+ $('studentDetailContent').innerHTML='<div class="report-actions student-card-actions"><span>Veliyle paylaşılabilir gelişim karnesi</span><button type="button" data-student-id="'+safe(id)+'" onclick="printStudentProgressCard(this.dataset.studentId)">Karnesini PDF hazırla</button></div><div class="card"><h3>Öğrenci bilgileri</h3>'+row('Ad Soyad',s.full_name,'Sınıf: '+s.grade)+'</div><div class="card"><h3>Etüt Takibi özeti</h3><div class="stats"><div class="stat"><small>Toplam doğru</small><strong>'+c+'</strong></div><div class="stat"><small>Toplam yanlış</small><strong>'+w+'</strong></div><div class="stat"><small>Toplam net</small><strong>'+workNet.toFixed(2).replace('.',',')+'</strong></div></div><p class="muted">Etüt kaydı: '+work.length+'</p>'+workHtml+'</div>'+totalTrendHtml+goalAnalysisHtml+'<div class="card"><h3>Ders ders başarı ve net gelişimi</h3>'+performanceHtml+'</div>'+longTermHtml+insightHtml+weeklyPlanHtml+parentMessageHtml+'<div class="card"><h3>Deneme sonuçları</h3>'+examHtml+'</div><div class="card"><h3>Öğrenci hedefleri</h3>'+targetHtml+'</div><div class="card"><h3>Haftalık rapor</h3><p class="muted">Bu öğrenci için tarih aralığı seçerek haftalık rapor oluşturabilirsin.</p><button type="button" class="full" onclick="openStudentWeeklyReport(\''+id+'\')">Bu öğrencinin raporunu aç</button></div>';
  show('studentDetail',document.querySelector('.tabs .tab:nth-child(2)'));
+}
+function buildParentMessage(student,work,exams,target){
+ const now=new Date(),since=new Date(now);since.setDate(since.getDate()-6);since.setHours(0,0,0,0);
+ const recent=work.filter(x=>{const d=new Date(String(x.recorded_on||'').slice(0,10)+'T00:00:00');return !isNaN(d)&&d>=since&&d<=now});
+ const questions=recent.reduce((n,x)=>n+Number(x.total_questions||0),0);
+ const correct=recent.reduce((n,x)=>n+Number(x.correct||0),0),wrong=recent.reduce((n,x)=>n+Number(x.wrong||0),0);
+ const absences=cache.attendance.filter(x=>x.student_id===student.id&&new Date(String(x.attendance_date||'').slice(0,10)+'T00:00:00')>=since&&/devamsız|gelmedi|yok/i.test(String(x.status||''))).length;
+ const latest=exams[0]||null,latestNet=latest?calculateExamTotalNet(latest):null,goal=Number(target?.total_net_target||0);
+ const lines=['Merhaba,','',student.full_name+' ('+student.grade+') öğrencimizin haftalık çalışma ve başarı durumunu paylaşmak isterim.','Son 7 günde '+recent.length+' etüt kaydı ve '+questions+' çözülen soru kaydı bulunmaktadır.','Doğru: '+correct+' • Yanlış: '+wrong+'.'];
+ if(latest)lines.push('Son deneme: '+(latest.name||latest.exam_name||'Deneme')+' • '+String(latest.exam_date||'Tarih belirtilmedi')+' • '+latestNet.toFixed(2).replace('.',',')+' net'+(goal>0?' • Hedef: '+goal.toFixed(2).replace('.',',')+' net':'')+'.');
+ else lines.push('Henüz deneme sonucu kaydı bulunmamaktadır.');
+ lines.push('Son 7 günde devamsızlık olarak işaretlenen kayıt: '+absences+'.','', 'Öğrencimizin gelişimini birlikte takip etmek ve çalışma düzenini desteklemek için iş birliğiniz için teşekkür ederiz.','Değirmenlikızık Proje');
+ return lines.join('\n');
+}
+async function copyParentMessage(){
+ const field=$('parentMessageDraft'),status=$('parentMessageStatus');if(!field)return;
+ try{
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(field.value);
+  else{field.focus();field.select();const ok=document.execCommand('copy');if(!ok)throw new Error('Kopyalama desteklenmiyor.');}
+  if(status)status.textContent='Mesaj panoya kopyalandı.';
+ }catch(e){if(status)status.textContent='Kopyalama başarısız. Mesajı seçip elle kopyalayabilirsin.';}
+}
+function shareParentMessage(){
+ const field=$('parentMessageDraft'),status=$('parentMessageStatus');if(!field)return;
+ const url='https://wa.me/?text='+encodeURIComponent(field.value);
+ const opened=window.open(url,'_blank','noopener,noreferrer');
+ if(status)status.textContent=opened?'WhatsApp paylaşım ekranı açıldı. Alıcıyı seçip gönderimi onaylayabilirsin.':'WhatsApp açılamadı. Mesajı kopyalayıp paylaşabilirsin.';
 }
 function printStudentProgressCard(id){
  const student=cache.students.find(x=>x.id===id),content=$('studentDetailContent');
