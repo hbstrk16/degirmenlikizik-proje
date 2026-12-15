@@ -833,6 +833,7 @@ main{max-width:1200px}
    <section class="card"><h3>Sınıf başarı durumu</h3><div id="teacherClassPerformance"><p class="muted">Veriler yükleniyor...</p></div></section>
    <section class="card"><h3>Hedef gerçekleşme</h3><div id="teacherGoalPerformance"><p class="muted">Veriler yükleniyor...</p></div></section>
   </div>
+  <section class="card"><h3>Sınıf bazlı başarı karşılaştırması</h3><p class="muted">Son denemesi bulunan öğrenciler üzerinden sınıf ortalamaları, ders profili ve önceki denemeye göre değişim.</p><div id="teacherClassComparison"><p class="muted">Veriler yükleniyor...</p></div></section>
   <section class="card"><h3>Son deneme sonuçları</h3><div id="dashboardRecentExams"><p class="muted">Veriler yükleniyor...</p></div></section>
   <section class="card"><h3>Son 7 günde etüt kaydı görünmeyen öğrenciler</h3><div id="studyAlerts"><p class="muted">Veriler yükleniyor...</p></div></section>\n  <section class="card"><h3>Öğrenci erken uyarı ve risk takibi</h3><p class="muted">Deneme gerilemesi, hedefin altında kalma ve etüt kaydı eksikliğine göre oluşturulur.</p><div id="studentRiskAlerts"><p class="muted">Veriler yükleniyor...</p></div></section>
  </section>
@@ -1191,6 +1192,28 @@ function renderTeacherDashboard(){
    const group=byStudent.filter(x=>x.student.grade===grade),withExam=group.filter(x=>x.latest),avg=withExam.length?withExam.reduce((n,x)=>n+calculateExamTotalNet(x.latest),0)/withExam.length:null;
    return '<div class="entry"><b>'+safe(grade)+'</b><small>'+group.length+' öğrenci • '+withExam.length+' öğrencinin deneme kaydı'+(avg===null?' • Ortalama henüz yok':' • Son deneme ortalaması: '+avg.toFixed(2).replace('.',',')+' net')+'</small></div>';
   }).join(''):'<p class="muted">Sınıf kaydı bulunamadı.</p>';
+ }
+ const comparisonBox=$('teacherClassComparison');
+ if(comparisonBox){
+  const subjectDefs=[['Türkçe','turkish',20],['Matematik','math',20],['Fen Bilimleri','science',20],['İnkılap','revolution',10],['Din Kültürü','religion',10],['İngilizce','english',10]];
+  const classRows=[...new Set(cache.students.map(x=>String(x.grade||'').trim()).filter(Boolean))].map(grade=>{
+   const members=cache.students.filter(x=>String(x.grade||'').trim()===grade);
+   const records=members.map(student=>{
+    const exams=cache.exams.filter(e=>e.student_id===student.id).sort((a,b)=>String(b.exam_date||b.created_at||'').localeCompare(String(a.exam_date||a.created_at||'')));
+    return {student,latest:exams[0]||null,previous:exams[1]||null};
+   }).filter(x=>x.latest);
+   if(!records.length)return {grade,count:members.length,tested:0,average:null,delta:null,subjects:[]};
+   const average=records.reduce((n,x)=>n+calculateExamTotalNet(x.latest),0)/records.length;
+   const paired=records.filter(x=>x.previous);
+   const delta=paired.length?paired.reduce((n,x)=>n+calculateExamTotalNet(x.latest)-calculateExamTotalNet(x.previous),0)/paired.length:null;
+   const subjects=subjectDefs.map(([name,key,limit])=>({name,average:records.reduce((n,x)=>n+Number(x.latest[key+'_correct']||0)-Number(x.latest[key+'_wrong']||0)/3,0)/records.length,limit}));
+   return {grade,count:members.length,tested:records.length,average,delta,subjects};
+  }).filter(x=>x.tested>0).sort((a,b)=>b.average-a.average);
+  const fmt=n=>Number(n).toFixed(2).replace('.',',');
+  comparisonBox.innerHTML=classRows.length?'<div class="work-table-wrap"><table class="work-table"><thead><tr><th>Sıra</th><th>Sınıf</th><th>Denemesi olan</th><th>Son deneme ort.</th><th>Önceki denemeye göre</th></tr></thead><tbody>'+classRows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+safe(x.grade)+'</b></td><td>'+x.tested+'/'+x.count+'</td><td><b>'+fmt(x.average)+' net</b></td><td>'+(x.delta===null?'Karşılaştırma için 2 deneme gerekli':(x.delta>0?'+':'')+fmt(x.delta)+' net')+'</td></tr>').join('')+'</tbody></table></div>'+classRows.map(x=>{
+   const ranked=x.subjects.slice().sort((a,b)=>b.average-a.average),strong=ranked[0],focus=ranked[ranked.length-1];
+   return '<div class="entry"><b>'+safe(x.grade)+' • Ders profili</b><small>En yüksek ortalama: '+safe(strong.name)+' ('+fmt(strong.average)+' net) • Gelişime açık alan: '+safe(focus.name)+' ('+fmt(focus.average)+' net)</small></div>';
+  }).join('')+'<p class="muted">Sınıf sıralaması, her öğrencinin en güncel deneme sonucunun sınıf ortalamasına dayanır. Değişim, iki denemesi bulunan öğrencilerin kişi bazlı net farklarının ortalamasıdır. Farklı denemeler veya farklı katılımcı grupları nedeniyle bu gösterge mutlak bir başarı ölçütü değildir.</p>':'<p class="muted">Sınıf karşılaştırması için en az bir deneme sonucu bulunan öğrenci gerekli.</p>';
  }
  const goalBox=$('teacherGoalPerformance');
  if(goalBox){
