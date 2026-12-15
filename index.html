@@ -1597,8 +1597,8 @@ function validateReportData(work=[],exams=[]){
    if(!Number.isFinite(storedSubject)||Math.abs(storedSubject-subjectNet)>0.011)return (exam.exam_name||exam.name||'Bir deneme')+' kaydında ders neti doğru ve yanlış sayılarıyla uyuşmuyor.';
    expected+=subjectNet;
   }
-  const stored=Number(exam.total_net??exam.net??expected);
-  if(!Number.isFinite(stored)||Math.abs(stored-expected)>0.011)return (exam.exam_name||exam.name||'Bir deneme')+' kaydında toplam net ile ders sonuçları uyuşmuyor.';
+  // Imported exam totals can differ from the sum of lesson results. Keep lesson-level validation,
+  // but calculate the report total from the validated lesson results instead of rejecting the report.
  }
  return '';
 }
@@ -1843,7 +1843,7 @@ function makeReport(){
  const validationError=validateReportData(work,exams);if(validationError){alert('Öğrenci karnesi oluşturulamadı: '+validationError);return}
  const lessonRatings=(cache.saturdayRatings||[]).filter(x=>x.student_id===id&&inRange(x.lesson_date)).sort((a,b)=>String(a.lesson_date).localeCompare(String(b.lesson_date)));
  const wc=work.reduce((n,x)=>n+Number(x.correct||0),0),ww=work.reduce((n,x)=>n+Number(x.wrong||0),0),wn=wc-ww/3;
- const ec=exams.reduce((n,x)=>n+examSubjects.reduce((a,k)=>a+Number(x[k.key+'_correct']||0),0),0),ew=exams.reduce((n,x)=>n+examSubjects.reduce((a,k)=>a+Number(x[k.key+'_wrong']||0),0),0),en=exams.reduce((n,x)=>n+Number(x.total_net??x.net??examSubjects.reduce((sum,k)=>sum+Number(x[k.key+'_net']??Number(x[k.key+'_correct']||0)-Number(x[k.key+'_wrong']||0)/3),0)),0);
+ const ec=exams.reduce((n,x)=>n+examSubjects.reduce((a,k)=>a+Number(x[k.key+'_correct']||0),0),0),ew=exams.reduce((n,x)=>n+examSubjects.reduce((a,k)=>a+Number(x[k.key+'_wrong']||0),0),0),en=exams.reduce((n,x)=>n+examSubjects.reduce((sum,k)=>sum+Number(x[k.key+'_correct']||0)-Number(x[k.key+'_wrong']||0)/3,0),0);
  const subjects={};work.forEach(x=>{const k=x.subject||'Diğer';if(!subjects[k])subjects[k]={c:0,w:0,count:0};subjects[k].c+=Number(x.correct||0);subjects[k].w+=Number(x.wrong||0);subjects[k].count+=1});
  const line=(a,b,c)=>'<div class="report-line"><b>'+safe(a)+'</b><span>'+safe(b)+'</span><strong>'+safe(c)+'</strong></div>';
  const workRows=Object.entries(subjects).map(([k,v])=>line(k+' ('+v.count+' etüt)',v.c+' doğru • '+v.w+' yanlış',(v.c-v.w/3).toFixed(2).replace('.',',')+' net')).join('');
@@ -1855,13 +1855,13 @@ function makeReport(){
    const goalReady=gc!==null&&gc!==undefined&&gw!==null&&gw!==undefined&&gn!==null&&gn!==undefined;
    return '<div class="report-line"><b>'+safe(sub.name)+'</b><span>'+(goalReady?'Hedef: D '+gc+' • Y '+gw+' • N '+fmtNet(gn):'Hedef girilmemiş')+'</span><strong>Sonuç: D '+c+' • Y '+w+' • N '+fmtNet(n)+(goalReady?' <small class="exam-compare-status '+(n>=Number(gn)?'is-good':'is-low')+'">'+(n>=Number(gn)?'Hedefe ulaştı':'Hedef altında')+'</small>':'')+'</strong></div>';
   }).join('');
-  const actualTotal=Number(x.total_net??x.net??examSubjects.reduce((sum,sub)=>sum+Number(x[sub.key+'_net']??Number(x[sub.key+'_correct']||0)-Number(x[sub.key+'_wrong']||0)/3),0));
+  const actualTotal=examSubjects.reduce((sum,sub)=>sum+Number(x[sub.key+'_correct']||0)-Number(x[sub.key+'_wrong']||0)/3,0);
   const goalTotal=targetComplete?Number(target.total_net_target??examSubjects.reduce((sum,sub)=>sum+Number(target[sub.key+'_net_target']),0)):null;
   const totalLine=targetComplete?'<p class="report-note"><b>Toplam hedef:</b> '+fmtNet(goalTotal)+' net • <b>Toplam sonuç:</b> '+fmtNet(actualTotal)+' net • <b>Fark:</b> '+(actualTotal-goalTotal>=0?'+':'')+fmtNet(actualTotal-goalTotal)+' net — '+(actualTotal>=goalTotal?'Hedefe ulaştı':'Hedef altında')+'</p>':'<p class="report-note">Hedef kaydı eksik olduğundan bu deneme için hedef–sonuç kıyaslaması gösterilmiyor.</p>';
   return '<div class="report-exam-card"><div class="report-line"><b>'+safe(x.exam_name||x.name||'Deneme')+'</b><span>'+safe(x.exam_date||String(x.created_at||'').slice(0,10)||'Tarih yok')+'</span><strong>'+fmtNet(actualTotal)+' net</strong></div><div class="report-exam-comparison">'+subjectRows+'</div>'+totalLine+'</div>';
  }).join('');
  const attendanceCounts=attendance.reduce((o,x)=>(o[x.status]=(o[x.status]||0)+1,o),{});
- const sortedExamResults=exams.slice().sort((a,b)=>String(a.exam_date||a.created_at||'').localeCompare(String(b.exam_date||b.created_at||''))).map(x=>({name:x.exam_name||x.name||'Deneme',date:x.exam_date||String(x.created_at||'').slice(0,10),net:Number(x.total_net??x.net??examSubjects.reduce((sum,sub)=>sum+Number(x[sub.key+'_net']??Number(x[sub.key+'_correct']||0)-Number(x[sub.key+'_wrong']||0)/3),0))}));
+ const sortedExamResults=exams.slice().sort((a,b)=>String(a.exam_date||a.created_at||'').localeCompare(String(b.exam_date||b.created_at||''))).map(x=>({name:x.exam_name||x.name||'Deneme',date:x.exam_date||String(x.created_at||'').slice(0,10),net:examSubjects.reduce((sum,sub)=>sum+Number(x[sub.key+'_correct']||0)-Number(x[sub.key+'_wrong']||0)/3,0)}));
  const bookDate=d=>{const v=String(d||'').slice(0,10);if(!v)return 'Tarih belirtilmedi';const p=v.split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:safe(v)};
  const bookRows=books.slice().sort((a,b)=>String(a.recorded_on||a.created_at||'').localeCompare(String(b.recorded_on||b.created_at||''))).map(x=>'<div class="report-line book-report-line"><b>'+safe(x.title||'Kitap / metin')+'</b><span>'+bookDate(x.recorded_on||x.created_at)+'</span><span>'+safe(String(x.progress??'Sayfa bilgisi yok'))+'</span><strong>'+safe(x.status||'Durum belirtilmedi')+'</strong></div>').join('');
  const ratingDates=[...new Set(lessonRatings.map(x=>x.lesson_date))],ratingAverage=lessonRatings.length?lessonRatings.reduce((n,x)=>n+Number(x.score),0)/lessonRatings.length:null;
