@@ -2159,6 +2159,36 @@ function openStudentDetail(id){
   }).join('');
   return '<div class="card"><h3>Aylık gelişim grafiği</h3><p class="muted">Her ayın kayıtlı denemelerindeki ortalama toplam net. Son 6 ay gösterilir.</p><div class="stats"><div class="stat"><small>İlk ay ortalaması</small><strong>'+first.average.toFixed(2).replace('.',',')+'</strong></div><div class="stat"><small>Son ay ortalaması</small><strong>'+last.average.toFixed(2).replace('.',',')+'</strong></div><div class="stat"><small>İlk–son ay farkı</small><strong>'+(change===null?'—':(change>0?'+':'')+change.toFixed(2).replace('.',','))+'</strong></div></div>'+rows+'<p class="muted">Aylık değerler, ilgili ay içindeki denemelerin ortalama netidir. Farklı denemelerin zorluk düzeyi ve katılımcı grubu aynı olmayabilir.</p></div>';
  })();
+ const monthlySubjectHtml=(()=>{
+  const defs=[['Türkçe','turkish'],['Matematik','math'],['Fen Bilimleri','science'],['İnkılap','revolution'],['Din Kültürü','religion'],['İngilizce','english']];
+  const buckets=new Map();
+  exams.forEach(exam=>{
+   const raw=String(exam.exam_date||exam.created_at||'').slice(0,10),date=new Date(raw+'T12:00:00');
+   if(isNaN(date)||!/^\\d{4}-\\d{2}$/.test(raw.slice(0,7)))return;
+   const key=raw.slice(0,7);if(!buckets.has(key))buckets.set(key,{key,date,subjects:Object.fromEntries(defs.map(([name,k])=>[k,[]]))});
+   defs.forEach(([name,k])=>{const correct=Number(exam[k+'_correct']||0),wrong=Number(exam[k+'_wrong']||0);buckets.get(key).subjects[k].push(correct-wrong/3);});
+  });
+  const months=[...buckets.values()].sort((a,b)=>a.key.localeCompare(b.key)).slice(-6);
+  if(!months.length)return '<div class="card"><h3>Ders bazında aylık gelişim</h3><p class="muted">Ders karşılaştırması için tarih bilgisi bulunan deneme kaydı bulunmuyor.</p></div>';
+  const rows=months.map((month,index)=>{
+   const previous=months[index-1],label=month.date.toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+   const cells=defs.map(([name,k])=>{
+    const values=month.subjects[k],avg=values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+    const prevValues=previous?.subjects[k]||[],prev=prevValues.length?prevValues.reduce((a,b)=>a+b,0)/prevValues.length:null;
+    const delta=avg===null||prev===null?null:avg-prev;
+    return '<td><b>'+(avg===null?'—':avg.toFixed(2).replace('.',','))+'</b><small style="display:block;color:#718096">'+(delta===null?'':(delta>0?'+':'')+delta.toFixed(2).replace('.',',')+' net')+'</small></td>';
+   }).join('');
+   return '<tr><td style="text-align:left"><b>'+safe(label)+'</b></td>'+cells+'</tr>';
+  }).join('');
+  const trend=defs.map(([name,k])=>{
+   const first=months.find(m=>m.subjects[k].length),last=[...months].reverse().find(m=>m.subjects[k].length);
+   if(!first||!last||first===last)return null;
+   const a=first.subjects[k].reduce((x,y)=>x+y,0)/first.subjects[k].length,b=last.subjects[k].reduce((x,y)=>x+y,0)/last.subjects[k].length;
+   return {name,delta:b-a};
+  }).filter(Boolean).sort((a,b)=>b.delta-a.delta);
+  const highlights=trend.length?'<div class="entry"><b>En fazla artış</b><small>'+safe(trend[0].name)+' • '+(trend[0].delta>0?'+':'')+trend[0].delta.toFixed(2).replace('.',',')+' net</small></div><div class="entry"><b>En fazla düşüş</b><small>'+safe(trend[trend.length-1].name)+' • '+(trend[trend.length-1].delta>0?'+':'')+trend[trend.length-1].delta.toFixed(2).replace('.',',')+' net</small></div>':'';
+  return '<div class="card"><h3>Ders bazında aylık gelişim</h3><p class="muted">Her ay, ilgili dersteki deneme netlerinin ortalaması. Hücre altındaki değer bir önceki kayıtlı aya göre değişimdir.</p><div class="work-table-wrap"><table class="work-table" style="min-width:760px"><thead><tr><th style="text-align:left">Ay</th>'+defs.map(([name])=>'<th>'+name+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+highlights+'<p class="muted">Net hesabı: doğru − yanlış / 3. Boş sayısı net hesabını değiştirmez. Deneme zorlukları ve soru dağılımları farklı olabileceğinden değişimler tek başına kesin başarı ölçütü değildir.</p></div>';
+ })();
  const performanceHtml=exams.length?'<div class="work-table-wrap"><table class="work-table"><thead><tr><th>Ders</th><th>Son net</th><th>Önceki net</th><th>Değişim</th><th>Başarı</th></tr></thead><tbody>'+subjects.map(([name,key,limit])=>{
   const values=exams.map(e=>({net:Number(e[key+'_correct']||0)-Number(e[key+'_wrong']||0)/3}));
   const latest=values[0],previous=values[1],delta=latest&&previous?latest.net-previous.net:null;
@@ -2210,7 +2240,7 @@ function openStudentDetail(id){
   const priorityRows=priority.map(p=>row(p.name,'Son deneme başarısı: %'+Math.round(p.pct)+(p.delta===null?'':' • Net değişimi: '+(p.delta>0?'+':'')+p.delta.toFixed(2).replace('.',',')), 'Son 7 gün etüt kaydı: '+p.studyCount+' • Yanlış yapılan kazanımları analiz et, ardından hedefli soru çözümü uygula.')).join('');
   return '<div class="card"><h3>Öğrenciye özel haftalık çalışma önerisi</h3><p class="muted">Son deneme performansı ve son 7 günlük etüt kayıtlarına göre önceliklendirilen iki ders.</p>'+priorityRows+(schedule.length?'<h4>Mevcut programdaki ilgili etütler</h4>'+schedule.join(''):'<p class="muted">Öncelikli dersler için önümüzdeki 7 günlük mevcut programda eşleşen etüt görünmüyor. Öğretmen uygun gördüğü takvime ekleyebilir.</p>')+'<p class="muted">Bu bölüm öneri niteliğindedir. Programdaki oturumlar mevcut haftalık çizelgeden alınır; yeni etüt veya öğrenci kaydı oluşturulmaz. Öğretmen planı gözden geçirerek uygular.</p></div>';
  })():'<div class="card"><h3>Öğrenciye özel haftalık çalışma önerisi</h3><p class="muted">Öneri oluşturmak için en az bir deneme sonucu girilmelidir.</p></div>';
- $('studentDetailContent').innerHTML='<div class="report-actions student-card-actions"><span>Veliyle paylaşılabilir gelişim karnesi</span><button type="button" data-student-id="'+safe(id)+'" onclick="printStudentProgressCard(this.dataset.studentId)">Karnesini PDF hazırla</button></div><div class="card"><h3>Öğrenci bilgileri</h3>'+row('Ad Soyad',s.full_name,'Sınıf: '+s.grade)+'</div><div class="card"><h3>Etüt Takibi özeti</h3><div class="stats"><div class="stat"><small>Toplam doğru</small><strong>'+c+'</strong></div><div class="stat"><small>Toplam yanlış</small><strong>'+w+'</strong></div><div class="stat"><small>Toplam net</small><strong>'+workNet.toFixed(2).replace('.',',')+'</strong></div></div><p class="muted">Etüt kaydı: '+work.length+'</p>'+workHtml+'</div>'+totalTrendHtml+goalAnalysisHtml+'<div class="card"><h3>Ders ders başarı ve net gelişimi</h3>'+performanceHtml+'</div>'+longTermHtml+monthlyProgressHtml+insightHtml+weeklyPlanHtml+parentMessageHtml+'<div class="card"><h3>Deneme sonuçları</h3>'+examHtml+'</div><div class="card"><h3>Öğrenci hedefleri</h3>'+targetHtml+'</div><div class="card"><h3>Haftalık rapor</h3><p class="muted">Bu öğrenci için tarih aralığı seçerek haftalık rapor oluşturabilirsin.</p><button type="button" class="full" onclick="openStudentWeeklyReport(\''+id+'\')">Bu öğrencinin raporunu aç</button></div>';
+ $('studentDetailContent').innerHTML='<div class="report-actions student-card-actions"><span>Veliyle paylaşılabilir gelişim karnesi</span><button type="button" data-student-id="'+safe(id)+'" onclick="printStudentProgressCard(this.dataset.studentId)">Karnesini PDF hazırla</button></div><div class="card"><h3>Öğrenci bilgileri</h3>'+row('Ad Soyad',s.full_name,'Sınıf: '+s.grade)+'</div><div class="card"><h3>Etüt Takibi özeti</h3><div class="stats"><div class="stat"><small>Toplam doğru</small><strong>'+c+'</strong></div><div class="stat"><small>Toplam yanlış</small><strong>'+w+'</strong></div><div class="stat"><small>Toplam net</small><strong>'+workNet.toFixed(2).replace('.',',')+'</strong></div></div><p class="muted">Etüt kaydı: '+work.length+'</p>'+workHtml+'</div>'+totalTrendHtml+goalAnalysisHtml+'<div class="card"><h3>Ders ders başarı ve net gelişimi</h3>'+performanceHtml+'</div>'+longTermHtml+monthlyProgressHtml+monthlySubjectHtml+insightHtml+weeklyPlanHtml+parentMessageHtml+'<div class="card"><h3>Deneme sonuçları</h3>'+examHtml+'</div><div class="card"><h3>Öğrenci hedefleri</h3>'+targetHtml+'</div><div class="card"><h3>Haftalık rapor</h3><p class="muted">Bu öğrenci için tarih aralığı seçerek haftalık rapor oluşturabilirsin.</p><button type="button" class="full" onclick="openStudentWeeklyReport(\''+id+'\')">Bu öğrencinin raporunu aç</button></div>';
  show('studentDetail',document.querySelector('.tabs .tab:nth-child(2)'));
 }
 function buildParentMessage(student,work,exams,target){
