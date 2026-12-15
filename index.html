@@ -834,6 +834,7 @@ main{max-width:1200px}
    <section class="card"><h3>Hedef gerçekleşme</h3><div id="teacherGoalPerformance"><p class="muted">Veriler yükleniyor...</p></div></section>
   </div>
   <section class="card"><div class="roleline"><h3>Sınıf bazlı başarı karşılaştırması</h3><button type="button" class="secondary" onclick="printClassPerformanceReport()">Sınıf raporunu PDF hazırla</button></div><p class="muted">Son denemesi bulunan öğrenciler üzerinden sınıf ortalamaları, ders profili ve önceki denemeye göre değişim.</p><div id="teacherClassComparison"><p class="muted">Veriler yükleniyor...</p></div></section>
+  <section class="card"><h3>Öğrenci başarı sıralaması</h3><p class="muted">Her öğrencinin en güncel deneme sonucu esas alınır. Ders sıralaması ayrı ayrı hesaplanır.</p><div id="teacherStudentRanking"><p class="muted">Veriler yükleniyor...</p></div></section>
   <section class="card"><div class="roleline"><h3>Haftalık genel yönetim raporu</h3><button type="button" class="secondary" onclick="printTeacherWeeklyReport()">Haftalık raporu PDF hazırla</button></div><p class="muted">Son 7 günlük etüt ve devam kayıtları ile en güncel deneme verilerinden oluşturulur.</p><div id="teacherWeeklyReport"><p class="muted">Veriler yükleniyor...</p></div></section>
   <section class="card"><h3>Son deneme sonuçları</h3><div id="dashboardRecentExams"><p class="muted">Veriler yükleniyor...</p></div></section>
   <section class="card"><h3>Son 7 günde etüt kaydı görünmeyen öğrenciler</h3><div id="studyAlerts"><p class="muted">Veriler yükleniyor...</p></div></section>\n  <section class="card"><h3>Öğrenci erken uyarı ve risk takibi</h3><p class="muted">Deneme gerilemesi, hedefin altında kalma ve etüt kaydı eksikliğine göre oluşturulur.</p><div id="studentRiskAlerts"><p class="muted">Veriler yükleniyor...</p></div></section>
@@ -1253,6 +1254,22 @@ function renderTeacherDashboard(){
   const comparisons=tested.map(x=>({student:x.student,actual:calculateExamTotalNet(x.latest),target:cache.targets.find(t=>t.student_id===x.student.id)})).filter(x=>x.target&&Number(x.target.total_net_target)>0);
   const reached=comparisons.filter(x=>x.actual>=Number(x.target.total_net_target));
   goalBox.innerHTML=comparisons.length?'<div class="stats"><div class="stat"><small>Hedefi kayıtlı ve denemesi olan</small><strong>'+comparisons.length+'</strong></div><div class="stat"><small>Hedefe ulaşan</small><strong>'+reached.length+'</strong></div><div class="stat"><small>Hedef gerçekleşme</small><strong>'+Math.round(reached.length/comparisons.length*100)+'%</strong></div></div>'+comparisons.sort((a,b)=>(b.actual/Number(b.target.total_net_target))-(a.actual/Number(a.target.total_net_target))).map(x=>row(x.student.full_name,x.actual.toFixed(2).replace('.',',')+' / '+Number(x.target.total_net_target).toFixed(2).replace('.',',')+' net',x.actual>=Number(x.target.total_net_target)?'Hedefe ulaştı':'Hedefin altında')).join(''):'<p class="muted">Hedef gerçekleşme hesabı için hem öğrenci hedefi hem deneme sonucu gereklidir.</p>';
+ }
+ const rankingBox=$('teacherStudentRanking');
+ if(rankingBox){
+  const defs=[['Türkçe','turkish'],['Matematik','math'],['Fen Bilimleri','science'],['İnkılap','revolution'],['Din Kültürü','religion'],['İngilizce','english']];
+  const latestRows=cache.students.map(student=>{
+   const exams=cache.exams.filter(e=>e.student_id===student.id).sort((a,b)=>String(b.exam_date||b.created_at||'').localeCompare(String(a.exam_date||a.created_at||'')));
+   return {student,exam:exams[0]||null};
+  }).filter(x=>x.exam);
+  const fmt=n=>Number(n).toFixed(2).replace('.',',');
+  const totalRank=latestRows.map(x=>({...x,net:calculateExamTotalNet(x.exam)})).sort((a,b)=>b.net-a.net);
+  const totalHtml=totalRank.length?'<h4>Genel net sıralaması</h4><div class="work-table-wrap"><table class="work-table"><thead><tr><th>Sıra</th><th>Öğrenci</th><th>Sınıf</th><th>Deneme</th><th>Toplam net</th></tr></thead><tbody>'+totalRank.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+safe(x.student.full_name)+'</b></td><td>'+safe(x.student.grade||'—')+'</td><td>'+safe(x.exam.name||'—')+'</td><td><b>'+fmt(x.net)+'</b></td></tr>').join('')+'</tbody></table></div>':'<p class="muted">Henüz deneme sonucu bulunan öğrenci yok.</p>';
+  const subjectHtml=defs.map(([name,key])=>{
+   const ranked=latestRows.map(x=>({student:x.student,net:Number(x.exam[key+'_correct']||0)-Number(x.exam[key+'_wrong']||0)/3})).sort((a,b)=>b.net-a.net);
+   return '<details class="entry"><summary><b>'+name+' sıralaması</b> <small> • '+ranked.length+' öğrenci</small></summary><div class="work-table-wrap"><table class="work-table"><thead><tr><th>Sıra</th><th>Öğrenci</th><th>Sınıf</th><th>Net</th></tr></thead><tbody>'+ranked.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+safe(x.student.full_name)+'</td><td>'+safe(x.student.grade||'—')+'</td><td><b>'+fmt(x.net)+'</b></td></tr>').join('')+'</tbody></table></div></details>';
+  }).join('');
+  rankingBox.innerHTML=totalHtml+subjectHtml+'<p class="muted">Sıralamalar her öğrencinin en güncel deneme kaydından oluşturulur. Farklı denemelerin zorluk ve soru dağılımları aynı olmayabileceğinden genel sıralama karşılaştırma amacıyla değerlendirilmelidir.</p>';
  }
  const recent=$('dashboardRecentExams');
  if(recent){
