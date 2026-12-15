@@ -834,7 +834,7 @@ main{max-width:1200px}
    <section class="card"><h3>Hedef gerçekleşme</h3><div id="teacherGoalPerformance"><p class="muted">Veriler yükleniyor...</p></div></section>
   </div>
   <section class="card"><h3>Son deneme sonuçları</h3><div id="dashboardRecentExams"><p class="muted">Veriler yükleniyor...</p></div></section>
-  <section class="card"><h3>Son 7 günde etüt kaydı görünmeyen öğrenciler</h3><div id="studyAlerts"><p class="muted">Veriler yükleniyor...</p></div></section>
+  <section class="card"><h3>Son 7 günde etüt kaydı görünmeyen öğrenciler</h3><div id="studyAlerts"><p class="muted">Veriler yükleniyor...</p></div></section>\n  <section class="card"><h3>Öğrenci erken uyarı ve risk takibi</h3><p class="muted">Deneme gerilemesi, hedefin altında kalma ve etüt kaydı eksikliğine göre oluşturulur.</p><div id="studentRiskAlerts"><p class="muted">Veriler yükleniyor...</p></div></section>
  </section>
 </div>
 <div id="students" class="page"><div class="roleline"><h2>Öğrenci listesi</h2><div><button onclick="openStudentForm()">+ Öğrenci ekle</button></div></div><div class="card"><div class="grid"><div><label for="studentSearch">Öğrenci ara</label><input id="studentSearch" type="search" placeholder="Ad veya soyad yazın" oninput="renderStudentDirectory()"></div><div><label for="studentGradeFilter">Sınıfa göre filtrele</label><select id="studentGradeFilter" onchange="renderStudentDirectory()"><option value="">Tüm sınıflar</option></select></div></div><div class="roleline"><p id="studentFilterSummary" class="muted">Tüm öğrenciler listeleniyor.</p><button type="button" class="secondary" onclick="clearStudentFilters()">Filtreleri temizle</button></div></div><div class="card" id="studentlist"><p class="muted">Henüz öğrenci eklenmedi.</p></div></div>
@@ -1204,6 +1204,7 @@ function renderTeacherDashboard(){
   recent.innerHTML=rows.length?rows.map(x=>row(x.student+' • '+x.name,x.exam_date||'Tarih yok',calculateExamTotalNet(x).toFixed(2).replace('.',',')+' net')).join(''):'<p class="muted">Henüz deneme kaydı yok.</p>';
  }
  renderStudyAlerts();
+ renderStudentRiskAlerts();
 }
 function clearStudentFilters(){const search=$('studentSearch'),grade=$('studentGradeFilter');if(search)search.value='';if(grade)grade.value='';renderStudentDirectory();}
 function renderStudentDirectory(){
@@ -1213,6 +1214,30 @@ function renderStudentDirectory(){
  const rows=[...cache.students].filter(x=>(!query||String(x.full_name||'').toLocaleLowerCase('tr-TR').includes(query))&&(!grade||x.grade===grade)).sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'tr'));
  const summary=$('studentFilterSummary');if(summary){const byGrade=[...new Set(cache.students.map(x=>x.grade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')).map(g=>g.replace(/\s+/g,' ')+' '+cache.students.filter(x=>x.grade===g).length).join(' · ');summary.textContent=rows.length+' / '+cache.students.length+' öğrenci gösteriliyor'+(byGrade?' • '+byGrade:'');}
  box.innerHTML=rows.length?rows.map(x=>'<div class="entry student-row"><div class="student-info"><b>'+safe(x.full_name)+'</b><small>'+safe(x.grade)+'</small></div><button type="button" class="secondary" data-edit-id="'+safe(x.id)+'" onclick="editStudent(this.dataset.editId)">Düzenle</button><button type="button" class="secondary" data-id="'+safe(x.id)+'" onclick="openStudentDetail(this.dataset.id)">Detaylar</button></div>').join(''):'<p class="muted">Arama ve sınıf filtresine uygun öğrenci bulunamadı. Filtreleri temizleyerek bütün öğrencileri görebilirsiniz.</p>';
+}
+function renderStudentRiskAlerts(){
+ const box=$('studentRiskAlerts');if(!box)return;
+ const cutoff=new Date();cutoff.setDate(cutoff.getDate()-6);cutoff.setHours(0,0,0,0);
+ const hasRecentStudy=new Set(cache.work.filter(x=>{const d=new Date(String(x.recorded_on||'').slice(0,10)+'T00:00:00');return !isNaN(d)&&d>=cutoff}).map(x=>x.student_id));
+ const subjectDefs=[['Türkçe','turkish'],['Matematik','math'],['Fen Bilimleri','science'],['İnkılap','revolution'],['Din Kültürü','religion'],['İngilizce','english']];
+ const assessed=cache.students.map(student=>{
+  const exams=cache.exams.filter(e=>e.student_id===student.id).sort((a,b)=>String(b.exam_date||b.created_at||'').localeCompare(String(a.exam_date||a.created_at||'')));
+  const latest=exams[0],previous=exams[1],target=cache.targets.find(t=>t.student_id===student.id),flags=[],details=[];
+  if(!hasRecentStudy.has(student.id)){flags.push('Etüt kaydı yok');details.push('Son 7 günde etüt kaydı görünmüyor')}
+  if(latest&&previous){
+   const delta=calculateExamTotalNet(latest)-calculateExamTotalNet(previous);
+   if(delta<0){flags.push('Toplam net düşüşü');details.push('Toplam net '+delta.toFixed(2).replace('.',',')+' net geriledi')}
+   const declining=subjectDefs.filter(([name,key])=>(Number(latest[key+'_correct']||0)-Number(latest[key+'_wrong']||0)/3)<(Number(previous[key+'_correct']||0)-Number(previous[key+'_wrong']||0)/3));
+   if(declining.length>=2){flags.push('Birden fazla derste düşüş');details.push('Gerileyen dersler: '+declining.map(x=>x[0]).join(', '))}
+  }
+  if(latest&&target&&Number(target.total_net_target)>0&&calculateExamTotalNet(latest)<Number(target.total_net_target)){flags.push('Net hedefinin altında');details.push('Hedef: '+Number(target.total_net_target).toFixed(2).replace('.',',')+' • Sonuç: '+calculateExamTotalNet(latest).toFixed(2).replace('.',','))}
+  return {student,latest,flags,details};
+ });
+ const atRisk=assessed.filter(x=>x.flags.length).sort((a,b)=>b.flags.length-a.flags.length||String(a.student.full_name).localeCompare(String(b.student.full_name),'tr'));
+ const noExam=assessed.filter(x=>!x.latest);
+ const high=atRisk.filter(x=>x.flags.length>=2),watch=atRisk.filter(x=>x.flags.length===1);
+ const fmt=x=>x.latest?calculateExamTotalNet(x.latest).toFixed(2).replace('.',',')+' net':'Deneme kaydı yok';
+ box.innerHTML='<div class="stats"><div class="stat"><small>Yakından izlenecek</small><strong>'+high.length+'</strong></div><div class="stat"><small>Takip edilmeli</small><strong>'+watch.length+'</strong></div><div class="stat"><small>Deneme kaydı olmayan</small><strong>'+noExam.length+'</strong></div></div>'+(atRisk.length?atRisk.map(x=>'<div class="entry"><b>'+safe(x.student.full_name)+' • '+(x.flags.length>=2?'Yakından izlenmeli':'Takip edilmeli')+'</b><small>'+safe(x.student.grade||'')+' • '+fmt(x)+' • '+safe(x.details.join(' | '))+'</small><button type="button" class="secondary" data-id="'+safe(x.student.id)+'" onclick="openStudentDetail(this.dataset.id)">Öğrenci detayını aç</button></div>').join(''):'<p class="muted">Mevcut kayıtlarda tanımlanan takip göstergelerine rastlanmadı. 🎉</p>')+(noExam.length?'<p class="muted">'+noExam.length+' öğrencinin deneme kaydı olmadığı için akademik risk değerlendirmesi yapılamadı.</p>':'')+'<p class="muted">Gösterge açıklaması: Bir takip işareti “takip edilmeli”, iki veya daha fazla işaret “yakından izlenmeli” olarak listelenir. Bu sınıflandırma tanı değil, öğretmen incelemesi için erken uyarıdır.</p>';
 }
 function renderStudyAlerts(){
  const box=$('studyAlerts');if(!box)return;
