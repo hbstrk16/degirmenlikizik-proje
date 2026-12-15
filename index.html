@@ -1179,7 +1179,7 @@ function renderStudentDirectory(){
  const query=($('studentSearch')?.value||'').trim().toLocaleLowerCase('tr-TR');
  const grade=$('studentGradeFilter')?.value||'';
  const rows=[...cache.students].filter(x=>(!query||String(x.full_name||'').toLocaleLowerCase('tr-TR').includes(query))&&(!grade||x.grade===grade)).sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name),'tr'));
- const summary=$('studentFilterSummary');if(summary){const byGrade=[...new Set(cache.students.map(x=>x.grade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')).map(g=>g.replace(/\\s+/g,' ')+' '+cache.students.filter(x=>x.grade===g).length).join(' · ');summary.textContent=rows.length+' / '+cache.students.length+' öğrenci gösteriliyor'+(byGrade?' • '+byGrade:'');}
+ const summary=$('studentFilterSummary');if(summary){const byGrade=[...new Set(cache.students.map(x=>x.grade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')).map(g=>g.replace(/\s+/g,' ')+' '+cache.students.filter(x=>x.grade===g).length).join(' · ');summary.textContent=rows.length+' / '+cache.students.length+' öğrenci gösteriliyor'+(byGrade?' • '+byGrade:'');}
  box.innerHTML=rows.length?rows.map(x=>'<div class="entry student-row"><div class="student-info"><b>'+safe(x.full_name)+'</b><small>'+safe(x.grade)+'</small></div><button type="button" class="secondary" data-edit-id="'+safe(x.id)+'" onclick="editStudent(this.dataset.editId)">Düzenle</button><button type="button" class="secondary" data-id="'+safe(x.id)+'" onclick="openStudentDetail(this.dataset.id)">Detaylar</button></div>').join(''):'<p class="muted">Arama ve sınıf filtresine uygun öğrenci bulunamadı. Filtreleri temizleyerek bütün öğrencileri görebilirsiniz.</p>';
 }
 function renderStudyAlerts(){
