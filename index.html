@@ -2222,6 +2222,36 @@ html,body{margin:0;padding:0;background:#fff;color:#26384b;font:10px/1.5 Arial,H
  launchReportPrint(isGroup?'Grup Değerlendirme Raporu':'Öğrenci Gelişim Karnesi',styles,content.innerHTML);
 }
 
+function getStudentEvaluationHistory(id){
+ const workNotes=cache.work.filter(x=>x.student_id===id&&String(x.teacher_note||'').trim()).map(x=>({date:String(x.recorded_on||''),subject:x.subject||'Etüt değerlendirmesi',context:x.session_label||'Etüt kaydı',note:String(x.teacher_note).trim(),type:'Etüt'}));
+ const lessonNotes=(cache.saturdayRatings||[]).filter(x=>x.student_id===id&&String(x.teacher_note||'').trim()).map(x=>({date:String(x.lesson_date||''),subject:x.subject||'Ders değerlendirmesi',context:'Ders dinleme ve katılım',note:String(x.teacher_note).trim(),type:'Ders değerlendirmesi'}));
+ return [...workNotes,...lessonNotes].sort((a,b)=>b.date.localeCompare(a.date));
+}
+function renderStudentEvaluationHistory(id){
+ const all=getStudentEvaluationHistory(id),from=$('evaluationFrom')?.value||'',to=$('evaluationTo')?.value||'';
+ const items=all.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
+ const fmt=d=>d?new Date(d+'T00:00:00').toLocaleDateString('tr-TR'):'Tarih belirtilmedi';
+ const rows=items.length?items.map(x=>'<div class="entry"><b>'+safe(x.subject)+' • '+safe(fmt(x.date))+'</b><small>'+safe(x.type)+' • '+safe(x.context)+'</small><p>'+safe(x.note)+'</p></div>').join(''):'<p class="muted">Seçilen tarih aralığında değerlendirme bulunmuyor.</p>';
+ return '<div class="card" id="studentEvaluationHistory"><h3>Öğretmen değerlendirme geçmişi</h3><p class="muted">Etüt ve ders dinleme notlarını tarih aralığına göre inceleyin.</p><div class="grid"><div><label for="evaluationFrom">Başlangıç tarihi</label><input id="evaluationFrom" type="date" value="'+safe(from)+'" onchange="refreshStudentEvaluationHistory(\''+id+'\')"></div><div><label for="evaluationTo">Bitiş tarihi</label><input id="evaluationTo" type="date" value="'+safe(to)+'" onchange="refreshStudentEvaluationHistory(\''+id+'\')"></div></div><div class="stats"><div class="stat"><small>Gösterilen değerlendirme</small><strong>'+items.length+'</strong></div><div class="stat"><small>Etüt notu</small><strong>'+items.filter(x=>x.type==='Etüt').length+'</strong></div><div class="stat"><small>Ders değerlendirmesi</small><strong>'+items.filter(x=>x.type==='Ders değerlendirmesi').length+'</strong></div></div><div class="report-actions"><span>Seçilen dönemin öğretmen notları</span><button type="button" onclick="printStudentEvaluationHistory(\''+id+'\')">Değerlendirmeleri PDF kaydet</button></div><div id="studentEvaluationRows">'+rows+'</div></div>';
+}
+function refreshStudentEvaluationHistory(id){
+ const box=$('studentEvaluationHistory');if(!box)return;
+ const from=$('evaluationFrom')?.value||'',to=$('evaluationTo')?.value||'';
+ if(from&&to&&from>to){alert('Başlangıç tarihi bitiş tarihinden sonra olamaz.');$('evaluationTo').value='';}
+ const fresh=renderStudentEvaluationHistory(id),holder=document.createElement('div');holder.innerHTML=fresh;
+ box.replaceWith(holder.firstElementChild);
+}
+function printStudentEvaluationHistory(id){
+ const student=cache.students.find(x=>x.id===id);if(!student)return;
+ const from=$('evaluationFrom')?.value||'',to=$('evaluationTo')?.value||'';
+ if(from&&to&&from>to){alert('Tarih aralığını kontrol edin.');return}
+ const items=getStudentEvaluationHistory(id).filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
+ const fmt=d=>d?new Date(d+'T00:00:00').toLocaleDateString('tr-TR'):'Tarih belirtilmedi';
+ const rows=items.map(x=>'<article class="entry"><b>'+safe(x.subject)+' • '+safe(fmt(x.date))+'</b><small>'+safe(x.type)+' • '+safe(x.context)+'</small><p>'+safe(x.note)+'</p></article>').join('')||'<p>Seçilen tarih aralığında değerlendirme bulunmuyor.</p>';
+ const styles='*{box-sizing:border-box}body{font:14px/1.5 Arial,sans-serif;color:#26374a;margin:28px}.head{border-bottom:3px solid #87384e;padding-bottom:14px;margin-bottom:20px}.head h1{margin:0;color:#243d58}.entry{padding:12px 4px;border-bottom:1px solid #e2e7ed;break-inside:avoid}.entry small{display:block;color:#68798b;margin:3px 0}.muted{color:#68798b}@page{size:A4 portrait;margin:15mm}';
+ const period=(from||to)?fmt(from)+' – '+fmt(to):'Tüm kayıtlar';
+ launchReportPrint('Öğretmen Değerlendirme Geçmişi',styles,'<main><header class="head"><h1>Öğretmen Değerlendirme Geçmişi</h1><p>'+safe(student.full_name)+' • '+safe(student.grade||'')+'</p><p>'+safe(period)+' • '+items.length+' değerlendirme</p></header>'+rows+'</main>');
+}
 function openStudentDetail(id){
  const s=cache.students.find(x=>x.id===id);if(!s)return;
  $('studentDetailName').textContent=s.full_name+' • '+s.grade;
@@ -2230,8 +2260,7 @@ function openStudentDetail(id){
  const target=cache.targets.find(x=>x.student_id===id);
  const subjects=[['Türkçe','turkish',20],['Matematik','math',20],['Fen Bilimleri','science',20],['İnkılap','revolution',10],['Din Kültürü','religion',10],['İngilizce','english',10]];
  const c=work.reduce((n,x)=>n+Number(x.correct||0),0),w=work.reduce((n,x)=>n+Number(x.wrong||0),0),workNet=work.reduce((n,x)=>n+Number(x.net??(Number(x.correct||0)-Number(x.wrong||0)/3)),0);
- const evaluationHistory=[...work.filter(x=>String(x.teacher_note||'').trim()).map(x=>({date:String(x.recorded_on||''),subject:x.subject||'Etüt değerlendirmesi',context:x.session_label||'Etüt kaydı',note:String(x.teacher_note).trim(),type:'Etüt'})),...(cache.saturdayRatings||[]).filter(x=>x.student_id===id&&String(x.teacher_note||'').trim()).map(x=>({date:String(x.lesson_date||''),subject:x.subject||'Ders değerlendirmesi',context:'Ders dinleme ve katılım',note:String(x.teacher_note).trim(),type:'Ders değerlendirmesi'}))].sort((a,b)=>b.date.localeCompare(a.date));
- const evaluationHistoryHtml='<div class="card"><h3>Öğretmen değerlendirme geçmişi</h3><p class="muted">Etüt ve ders dinleme kayıtlarına eklenen öğretmen notları, en yeniden eskiye sıralanır.</p><div class="stats"><div class="stat"><small>Toplam değerlendirme</small><strong>'+evaluationHistory.length+'</strong></div><div class="stat"><small>Etüt notu</small><strong>'+evaluationHistory.filter(x=>x.type==='Etüt').length+'</strong></div><div class="stat"><small>Ders değerlendirmesi</small><strong>'+evaluationHistory.filter(x=>x.type==='Ders değerlendirmesi').length+'</strong></div></div>'+(evaluationHistory.length?evaluationHistory.map(x=>'<div class="entry"><b>'+safe(x.subject)+' • '+safe(x.date||'Tarih belirtilmedi')+'</b><small>'+safe(x.type)+' • '+safe(x.context)+'</small><p>'+safe(x.note)+'</p></div>').join(''):'<p class="muted">Henüz öğretmen değerlendirme notu bulunmuyor. Etüt tablosundan veya ders dinleme değerlendirmesinden not ekleyebilirsiniz.</p>')+'</div>';
+ const evaluationHistoryHtml=renderStudentEvaluationHistory(id);
  const parentMessage=buildParentMessage(s,work,exams,target);
  const parentMessageHtml='<div class="card"><h3>Veliye bilgilendirme mesajı</h3><p class="muted">Öğrencinin kayıtlı verilerinden taslak oluşturuldu. Göndermeden önce mesajı kontrol edip düzenleyebilirsin.</p><textarea id="parentMessageDraft" rows="9" style="width:100%;min-height:190px">'+safe(parentMessage)+'</textarea><div class="report-actions" style="margin-top:10px"><button type="button" class="secondary" onclick="copyParentMessage()">Mesajı kopyala</button><button type="button" onclick="shareParentMessage()">WhatsApp ile paylaş</button></div><p id="parentMessageStatus" class="muted" aria-live="polite">Mesaj otomatik gönderilmez; paylaşım son onayınızla yapılır.</p></div>';
  const workHtml=work.length?work.map(x=>row(x.subject||'Etüt',String(x.recorded_on||''),Number(x.correct||0)+' doğru • '+Number(x.wrong||0)+' yanlış • '+Number(x.net||0).toFixed(2)+' net')).join(''):'<p class="muted">Henüz etüt kaydı yok.</p>';
