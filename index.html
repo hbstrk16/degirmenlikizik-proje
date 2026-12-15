@@ -643,6 +643,13 @@ body>header.top small{font-size:11px;letter-spacing:.09em;text-transform:upperca
 }
 
 \n.book-record-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0 18px}.book-record-toolbar>div:first-child{min-width:min(100%,260px);flex:1}.book-record-toolbar select{width:100%;max-width:420px}.book-record-toolbar .muted{margin:0 0 8px}.book-student-group{border:1px solid #dfe5ec;border-radius:13px;background:#fff;margin:14px 0;padding:14px;box-shadow:0 4px 14px rgba(25,45,70,.045)}.book-student-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 12px;margin-bottom:10px;border-bottom:1px solid #e8edf2}.book-student-heading h4{margin:0;color:#203b5b;font-size:16px}.book-student-heading small,.book-latest-date{display:block;color:#78869a;font-size:12px;margin-top:4px}.book-latest-date{white-space:nowrap;margin:0}.book-student-group .work-table-wrap{margin:0}.book-student-group .work-table{min-width:540px}.book-status{display:inline-block;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;background:#eef3f8;color:#365574}.book-status.is-complete{background:#e9f4ed;color:#286442}@media(max-width:600px){.book-student-group{padding:11px}.book-student-heading{align-items:flex-start;flex-direction:column}.book-latest-date{white-space:normal}}\n
+.teacher-management-panel{margin-top:16px;border:1px solid #e3e8ed;border-radius:18px;padding:20px;background:#fff}
+.teacher-management-panel>h2{margin:6px 0;color:#263f59}
+.teacher-management-panel>.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin:14px 0}
+.teacher-management-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.teacher-management-panel .card{margin:0;padding:15px;border:1px solid #e8ebef;border-radius:13px;box-shadow:none}
+.teacher-management-panel .card h3{margin:0 0 10px;color:#34495e;font-size:14px}
+@media(max-width:680px){.teacher-management-grid{grid-template-columns:1fr}.teacher-management-panel{padding:14px}.teacher-management-panel>.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* INSTITUTION-WIDE DESIGN SYSTEM V2 — visual-only refinement */
 :root{
  --brand-ink:#20364d;--brand-blue:#304b65;--brand-gold:#b9a27d;
@@ -817,6 +824,17 @@ main{max-width:1200px}
    <div class="dashboard-program-date" id="dailyProgramDate"></div>
   </div>
   <div id="todayPlan"><p class="muted">Günlük program yükleniyor...</p></div>
+ </section>
+ <section class="card teacher-management-panel">
+  <div class="eyebrow">ÖĞRETMEN YÖNETİM PANELİ</div><h2>Başarı ve performans özeti</h2>
+  <p class="muted">Öğrenci, etüt ve deneme kayıtlarına göre otomatik güncellenir.</p>
+  <div id="teacherStats" class="stats"><p class="muted">Veriler yükleniyor...</p></div>
+  <div class="teacher-management-grid">
+   <section class="card"><h3>Sınıf başarı durumu</h3><div id="teacherClassPerformance"><p class="muted">Veriler yükleniyor...</p></div></section>
+   <section class="card"><h3>Hedef gerçekleşme</h3><div id="teacherGoalPerformance"><p class="muted">Veriler yükleniyor...</p></div></section>
+  </div>
+  <section class="card"><h3>Son deneme sonuçları</h3><div id="dashboardRecentExams"><p class="muted">Veriler yükleniyor...</p></div></section>
+  <section class="card"><h3>Son 7 günde etüt kaydı görünmeyen öğrenciler</h3><div id="studyAlerts"><p class="muted">Veriler yükleniyor...</p></div></section>
  </section>
 </div>
 <div id="students" class="page"><div class="roleline"><h2>Öğrenci listesi</h2><div><button onclick="openStudentForm()">+ Öğrenci ekle</button></div></div><div class="card"><div class="grid"><div><label for="studentSearch">Öğrenci ara</label><input id="studentSearch" type="search" placeholder="Ad veya soyad yazın" oninput="renderStudentDirectory()"></div><div><label for="studentGradeFilter">Sınıfa göre filtrele</label><select id="studentGradeFilter" onchange="renderStudentDirectory()"><option value="">Tüm sınıflar</option></select></div></div><div class="roleline"><p id="studentFilterSummary" class="muted">Tüm öğrenciler listeleniyor.</p><button type="button" class="secondary" onclick="clearStudentFilters()">Filtreleri temizle</button></div></div><div class="card" id="studentlist"><p class="muted">Henüz öğrenci eklenmedi.</p></div></div>
@@ -1154,22 +1172,31 @@ function openDashboardSection(id){
 }
 function renderTeacherDashboard(){
  const box=$('teacherStats');if(!box)return;
- const latestByStudent=cache.students.map(student=>cache.exams.filter(x=>x.student_id===student.id).sort((a,b)=>String(b.exam_date||'').localeCompare(String(a.exam_date||'')))[0]).filter(Boolean);
- const average=latestByStudent.length?latestByStudent.reduce((sum,x)=>sum+calculateExamTotalNet(x),0)/latestByStudent.length:null;
- const values=[
-  ['Kayıtlı öğrenci',cache.students.length],
-  ['Etüt kaydı',cache.work.length],
-  ['Deneme sonucu',cache.exams.length],
-  ['Kitap kaydı',cache.books.length],
-  ['Devamsızlık kaydı',cache.attendance.length],
-  ['Son deneme ortalaması',average===null?'—':average.toFixed(2).replace('.',',')+' net']
- ];
- box.innerHTML=values.map(([label,value])=>'<div class="stat"><small>'+label+'</small><strong>'+value+'</strong></div>').join('');
- const date=$('dashboardDate');if(date)date.textContent=new Intl.DateTimeFormat('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+ const byStudent=cache.students.map(student=>{
+  const rows=cache.exams.filter(x=>x.student_id===student.id).sort((a,b)=>String(b.exam_date||b.created_at||'').localeCompare(String(a.exam_date||a.created_at||'')));
+  return {student,latest:rows[0]||null};
+ });
+ const tested=byStudent.filter(x=>x.latest),average=tested.length?tested.reduce((n,x)=>n+calculateExamTotalNet(x.latest),0)/tested.length:null;
+ const metrics=[['Kayıtlı öğrenci',cache.students.length],['Etüt kaydı',cache.work.length],['Deneme sonucu',cache.exams.length],['Kitap kaydı',cache.books.length],['Devamsızlık kaydı',cache.attendance.length],['Deneme girilen öğrenci',tested.length]];
+ box.innerHTML=metrics.map(([label,value])=>'<div class="stat"><small>'+label+'</small><strong>'+value+'</strong></div>').join('')+(average===null?'':'<div class="stat"><small>Son deneme ortalaması</small><strong>'+average.toFixed(2).replace('.',',')+' net</strong></div>');
+ const classBox=$('teacherClassPerformance');
+ if(classBox){
+  const grades=[...new Set(cache.students.map(x=>x.grade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+  classBox.innerHTML=grades.length?grades.map(grade=>{
+   const group=byStudent.filter(x=>x.student.grade===grade),withExam=group.filter(x=>x.latest),avg=withExam.length?withExam.reduce((n,x)=>n+calculateExamTotalNet(x.latest),0)/withExam.length:null;
+   return '<div class="entry"><b>'+safe(grade)+'</b><small>'+group.length+' öğrenci • '+withExam.length+' öğrencinin deneme kaydı'+(avg===null?' • Ortalama henüz yok':' • Son deneme ortalaması: '+avg.toFixed(2).replace('.',',')+' net')+'</small></div>';
+  }).join(''):'<p class="muted">Sınıf kaydı bulunamadı.</p>';
+ }
+ const goalBox=$('teacherGoalPerformance');
+ if(goalBox){
+  const comparisons=tested.map(x=>({student:x.student,actual:calculateExamTotalNet(x.latest),target:cache.targets.find(t=>t.student_id===x.student.id)})).filter(x=>x.target&&Number(x.target.total_net_target)>0);
+  const reached=comparisons.filter(x=>x.actual>=Number(x.target.total_net_target));
+  goalBox.innerHTML=comparisons.length?'<div class="stats"><div class="stat"><small>Hedefi kayıtlı ve denemesi olan</small><strong>'+comparisons.length+'</strong></div><div class="stat"><small>Hedefe ulaşan</small><strong>'+reached.length+'</strong></div><div class="stat"><small>Hedef gerçekleşme</small><strong>'+Math.round(reached.length/comparisons.length*100)+'%</strong></div></div>'+comparisons.sort((a,b)=>(b.actual/Number(b.target.total_net_target))-(a.actual/Number(a.target.total_net_target))).map(x=>row(x.student.full_name,x.actual.toFixed(2).replace('.',',')+' / '+Number(x.target.total_net_target).toFixed(2).replace('.',',')+' net',x.actual>=Number(x.target.total_net_target)?'Hedefe ulaştı':'Hedefin altında')).join(''):'<p class="muted">Hedef gerçekleşme hesabı için hem öğrenci hedefi hem deneme sonucu gereklidir.</p>';
+ }
  const recent=$('dashboardRecentExams');
  if(recent){
-  const rows=[...cache.exams].sort((a,b)=>String(b.exam_date||'').localeCompare(String(a.exam_date||''))).slice(0,5);
-  recent.innerHTML=rows.length?rows.map(x=>row(x.student+' • '+x.name,x.exam_date,calculateExamTotalNet(x).toFixed(2).replace('.',',')+' net')).join(''):'<p class="muted">Henüz deneme kaydı yok.</p>';
+  const rows=[...cache.exams].sort((a,b)=>String(b.exam_date||b.created_at||'').localeCompare(String(a.exam_date||a.created_at||''))).slice(0,5);
+  recent.innerHTML=rows.length?rows.map(x=>row(x.student+' • '+x.name,x.exam_date||'Tarih yok',calculateExamTotalNet(x).toFixed(2).replace('.',',')+' net')).join(''):'<p class="muted">Henüz deneme kaydı yok.</p>';
  }
  renderStudyAlerts();
 }
