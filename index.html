@@ -835,6 +835,7 @@ main{max-width:1200px}
   </div>
   <section class="card"><div class="roleline"><h3>Sınıf bazlı başarı karşılaştırması</h3><button type="button" class="secondary" onclick="printClassPerformanceReport()">Sınıf raporunu PDF hazırla</button></div><p class="muted">Son denemesi bulunan öğrenciler üzerinden sınıf ortalamaları, ders profili ve önceki denemeye göre değişim.</p><div id="teacherClassComparison"><p class="muted">Veriler yükleniyor...</p></div></section>
   <section class="card"><div class="roleline"><h3>Öğrenci başarı sıralaması</h3><button type="button" class="secondary" onclick="printTeacherStudentRanking()">Sıralamayı PDF / yazdır</button></div><p class="muted">Her öğrencinin en güncel deneme sonucu esas alınır. Ders sıralaması ayrı ayrı hesaplanır.</p><div id="teacherStudentRanking"><p class="muted">Veriler yükleniyor...</p></div></section>
+  <section class="card"><div class="roleline"><h3>Dönemlik başarı grafiği</h3><button type="button" class="secondary" onclick="printTeacherPeriodReport()">Dönem raporunu PDF hazırla</button></div><p class="muted">Son 6 ayın aylık toplam net ortalaması ve ders performansı.</p><div id="teacherPeriodProgress"><p class="muted">Veriler yükleniyor...</p></div></section>
   <section class="card"><div class="roleline"><h3>Haftalık genel yönetim raporu</h3><button type="button" class="secondary" onclick="printTeacherWeeklyReport()">Haftalık raporu PDF hazırla</button></div><p class="muted">Son 7 günlük etüt ve devam kayıtları ile en güncel deneme verilerinden oluşturulur.</p><div id="teacherWeeklyReport"><p class="muted">Veriler yükleniyor...</p></div></section>
   <section class="card"><h3>Son deneme sonuçları</h3><div id="dashboardRecentExams"><p class="muted">Veriler yükleniyor...</p></div></section>
   <section class="card"><h3>Son 7 günde etüt kaydı görünmeyen öğrenciler</h3><div id="studyAlerts"><p class="muted">Veriler yükleniyor...</p></div></section>\n  <section class="card"><h3>Öğrenci erken uyarı ve risk takibi</h3><p class="muted">Deneme gerilemesi, hedefin altında kalma ve etüt kaydı eksikliğine göre oluşturulur.</p><div id="studentRiskAlerts"><p class="muted">Veriler yükleniyor...</p></div></section>
@@ -1271,6 +1272,29 @@ function renderTeacherDashboard(){
   }).join('');
   rankingBox.innerHTML=totalHtml+subjectHtml+'<p class="muted">Sıralamalar her öğrencinin en güncel deneme kaydından oluşturulur. Farklı denemelerin zorluk ve soru dağılımları aynı olmayabileceğinden genel sıralama karşılaştırma amacıyla değerlendirilmelidir.</p>';
  }
+ const periodBox=$('teacherPeriodProgress');
+ if(periodBox){
+  const defs=[['Türkçe','turkish'],['Matematik','math'],['Fen Bilimleri','science'],['İnkılap','revolution'],['Din Kültürü','religion'],['İngilizce','english']];
+  const buckets=new Map();
+  cache.exams.forEach(exam=>{
+   const raw=String(exam.exam_date||exam.created_at||'').slice(0,10),date=new Date(raw+'T12:00:00');
+   if(isNaN(date)||!/^\\d{4}-\\d{2}$/.test(raw.slice(0,7)))return;
+   const key=raw.slice(0,7);
+   if(!buckets.has(key))buckets.set(key,{key,date,exams:[]});
+   buckets.get(key).exams.push(exam);
+  });
+  const months=[...buckets.values()].sort((a,b)=>a.key.localeCompare(b.key)).slice(-6).map(m=>({...m,average:m.exams.reduce((n,e)=>n+calculateExamTotalNet(e),0)/m.exams.length}));
+  const fmt=n=>Number(n).toFixed(2).replace('.',',');
+  const max=Math.max(1,...months.map(m=>m.average));
+  const chart=months.map(m=>'<div style="flex:1;min-width:44px;text-align:center"><div style="height:120px;display:flex;align-items:flex-end;justify-content:center"><div title="'+fmt(m.average)+' net" style="width:min(42px,75%);height:'+Math.max(4,m.average/max*100)+'%;background:#7b2942;border-radius:6px 6px 0 0"></div></div><b style="display:block;font-size:12px">'+fmt(m.average)+'</b><small class="muted">'+safe(m.date.toLocaleDateString('tr-TR',{month:'short',year:'2-digit'}))+'</small><small class="muted" style="display:block">'+m.exams.length+' deneme</small></div>').join('');
+  const subjects=defs.map(([name,key])=>{
+   const values=cache.exams.map(e=>({date:String(e.exam_date||e.created_at||'').slice(0,10),net:Number(e[key+'_correct']||0)-Number(e[key+'_wrong']||0)/3})).filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)).sort((a,b)=>a.date.localeCompare(b.date));
+   const recentValues=values.filter(x=>months.length&&x.date.slice(0,7)===months[months.length-1].key);
+   const avg=recentValues.length?recentValues.reduce((n,x)=>n+x.net,0)/recentValues.length:null;
+   return {name,avg,count:recentValues.length};
+  });
+  periodBox.innerHTML=months.length?'<div style="display:flex;align-items:flex-end;gap:10px;overflow-x:auto;padding:12px 4px 4px">'+chart+'</div><h4>Son ayın ders ortalamaları</h4>'+subjects.map(x=>'<div class="entry"><b>'+x.name+'</b><small>'+(x.avg===null?'Bu ay veri yok':fmt(x.avg)+' net • '+x.count+' deneme')+'</small></div>').join('')+'<p class="muted">Grafik, kayıtlı denemelerin aylık toplam net ortalamasını gösterir. Sadece tarih bilgisi bulunan kayıtlar hesaba katılır.</p>':'<p class="muted">Dönem grafiği için tarih bilgisi bulunan deneme kaydı yok.</p>';
+ }
  const recent=$('dashboardRecentExams');
  if(recent){
   const rows=[...cache.exams].sort((a,b)=>String(b.exam_date||b.created_at||'').localeCompare(String(a.exam_date||a.created_at||''))).slice(0,5);
@@ -1316,6 +1340,26 @@ function printTeacherStudentRanking(){
  const styles='*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;padding:18px;background:#f4f6f8;color:#253449;font:12px/1.5 Arial,sans-serif}.sheet{max-width:1000px;margin:0 auto;background:#fff;padding:22px;border:1px solid #e3e7ec}.grade-banner{padding:22px;background:linear-gradient(120deg,#26394f,#40576d);border-bottom:5px solid #b6a184;color:#fff;border-radius:12px;margin-bottom:14px}.grade-banner h1{font:600 24px Georgia,serif;margin:6px 0;color:#fff}.card{background:#fff;border:1px solid #e3e7ec;border-radius:10px;padding:14px;margin:10px 0;break-inside:avoid}.card h3{font:600 14px Georgia,serif;color:#1c3855;margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid #e8e2d7}.work-table{width:100%;border-collapse:collapse;font-size:10px}.work-table th,.work-table td{padding:7px;border-bottom:1px solid #e7ebef;text-align:center}.work-table th{background:#f2f4f7;color:#41556b}.grade-footer{margin-top:14px;padding:12px;border-top:1px solid #d9e0e8;text-align:center;color:#657487;font-size:10px}@page{size:A4 landscape;margin:8mm}@media print{body{padding:0;background:#fff}.sheet{max-width:none;padding:0;border:0}.card{padding:9px;margin:6px 0}.work-table{font-size:9px}.work-table th,.work-table td{padding:5px}}';
  const body='<header class="grade-banner"><small>DEĞİRMENLİKIZIK PROJE • ÖĞRETMEN RAPORU</small><h1>Öğrenci Başarı Sıralaması</h1><p>'+new Date().toLocaleDateString('tr-TR')+' • '+latest.length+' öğrencinin deneme kaydı</p></header>'+totalTable+subjectTables+'<footer class="grade-footer">Sıralamalar öğrencilerin en güncel deneme sonuçlarına göre hazırlanmıştır. Farklı denemelerin zorluk düzeyleri aynı olmayabilir.</footer>';
  launchReportPrint('Öğrenci Başarı Sıralaması',styles,'<main class="sheet">'+body+'</main>');
+}
+function printTeacherPeriodReport(){
+ const defs=[['Türkçe','turkish'],['Matematik','math'],['Fen Bilimleri','science'],['İnkılap','revolution'],['Din Kültürü','religion'],['İngilizce','english']];
+ const buckets=new Map();
+ cache.exams.forEach(exam=>{
+  const raw=String(exam.exam_date||exam.created_at||'').slice(0,10),date=new Date(raw+'T12:00:00');
+  if(isNaN(date)||!/^\\d{4}-\\d{2}$/.test(raw.slice(0,7)))return;
+  const key=raw.slice(0,7);if(!buckets.has(key))buckets.set(key,{key,date,exams:[]});buckets.get(key).exams.push(exam);
+ });
+ const months=[...buckets.values()].sort((a,b)=>a.key.localeCompare(b.key)).slice(-6).map(m=>({...m,average:m.exams.reduce((n,e)=>n+calculateExamTotalNet(e),0)/m.exams.length}));
+ if(!months.length){alert('Dönem raporu için tarihli deneme kaydı bulunamadı.');return}
+ const fmt=n=>Number(n).toFixed(2).replace('.',',');
+ const rows=months.map(m=>'<tr><td>'+safe(m.date.toLocaleDateString('tr-TR',{month:'long',year:'numeric'}))+'</td><td>'+m.exams.length+'</td><td><b>'+fmt(m.average)+' net</b></td></tr>').join('');
+ const subjectRows=defs.map(([name,key])=>{
+  const month=months[months.length-1],values=month.exams.map(e=>Number(e[key+'_correct']||0)-Number(e[key+'_wrong']||0)/3),avg=values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+  return '<tr><td>'+name+'</td><td>'+(avg===null?'—':fmt(avg)+' net')+'</td><td>'+values.length+'</td></tr>';
+ }).join('');
+ const body='<header class="grade-banner"><small>DEĞİRMENLİKIZIK PROJE • AKADEMİK TAKİP</small><h1>Dönemlik Başarı ve Gelişim Raporu</h1><p>'+new Date().toLocaleDateString('tr-TR')+' • Son 6 aylık kayıt</p></header><section class="card"><h3>Aylık deneme performansı</h3><table class="work-table"><thead><tr><th>Ay</th><th>Deneme sayısı</th><th>Ortalama toplam net</th></tr></thead><tbody>'+rows+'</tbody></table></section><section class="card"><h3>Son kayıtlı ayın ders performansı</h3><table class="work-table"><thead><tr><th>Ders</th><th>Ortalama net</th><th>Deneme sayısı</th></tr></thead><tbody>'+subjectRows+'</tbody></table></section><footer class="grade-footer">Rapor sistemde kayıtlı deneme sonuçlarından oluşturulmuştur. Farklı denemelerin zorluk düzeyleri aynı olmayabilir.</footer>';
+ const styles='*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;padding:18px;background:#f4f6f8;color:#253449;font:12px/1.5 Arial,sans-serif}.sheet{max-width:900px;margin:0 auto;background:#fff;padding:22px;border:1px solid #e3e7ec}.grade-banner{padding:22px;background:linear-gradient(120deg,#26394f,#40576d);border-bottom:5px solid #b6a184;color:#fff;border-radius:12px;margin-bottom:14px}.grade-banner h1{font:600 24px Georgia,serif;margin:6px 0;color:#fff}.card{background:#fff;border:1px solid #e3e7ec;border-radius:10px;padding:14px;margin:10px 0;break-inside:avoid}.card h3{font:600 14px Georgia,serif;color:#1c3855;margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid #e8e2d7}.work-table{width:100%;border-collapse:collapse;font-size:11px}.work-table th,.work-table td{padding:8px;border-bottom:1px solid #e7ebef;text-align:left}.work-table th{background:#f2f4f7;color:#41556b}.grade-footer{margin-top:14px;padding:12px;border-top:1px solid #d9e0e8;text-align:center;color:#657487;font-size:10px}@page{size:A4 portrait;margin:9mm}@media print{body{padding:0;background:#fff}.sheet{max-width:none;padding:0;border:0}}';
+ launchReportPrint('Dönemlik Başarı ve Gelişim Raporu',styles,'<main class="sheet">'+body+'</main>');
 }
 function printTeacherWeeklyReport(){
  const d=teacherWeeklyData(),fmt=n=>Number(n).toFixed(2).replace('.',','),questions=d.work.reduce((n,x)=>n+Number(x.total_questions||0),0);
