@@ -1385,7 +1385,7 @@ function exportExamResultsPDF(){
  const rows=results.map((e,i)=>'<tr><td>'+(i+1)+'</td><td class="student">'+safe(e.student.full_name)+'</td><td>'+safe(e.student.grade||'—')+'</td>'+examSubjects.map(sub=>{const c=Number(e[sub.key+'_correct']||0),w=Number(e[sub.key+'_wrong']||0),n=Number(e[sub.key+'_net']??c-w/3);return '<td><b>'+fmt(n)+'</b><small>Doğru '+c+' · Yanlış '+w+'</small></td>'}).join('')+'<td><b>'+fmt(calculateExamTotalNet(e))+'</b></td></tr>').join('');
  const table='<table><thead><tr><th>#</th><th>Öğrenci</th><th>Sınıf</th>'+examSubjects.map(sub=>'<th>'+safe(sub.name)+'<br>Net / D / Y</th>').join('')+'<th>Toplam Net</th></tr></thead><tbody>'+rows+'</tbody></table>';
  const total=results.reduce((n,e)=>n+calculateExamTotalNet(e),0);
- const metrics='<div><small>Neticesi kayıtlı öğrenci</small><b>'+results.length+'</b></div><div><small>Grup net ortalaması</small><b>'+fmt(total/results.length)+'</b></div><div><small>En yüksek net</small><b>'+fmt(Math.max(...results.map(e=>Number(e.total_net??e.net??0))))+'</b></div>';
+ const metrics='<div><small>Neticesi kayıtlı öğrenci</small><b>'+results.length+'</b></div><div><small>Grup net ortalaması</small><b>'+fmt(total/results.length)+'</b></div><div><small>En yüksek net</small><b>'+fmt(Math.max(...results.map(calculateExamTotalNet)))+'</b></div>';
  openExamSectionPDF('DENEME NETİCELERİ',name,date,metrics,table,'Bu karne seçilen deneme için sisteme kaydedilmiş gerçekleşen doğru, yanlış ve net sonuçlarını gösterir.');
 }
 function exportExamComparisonPDF(){
@@ -1590,9 +1590,8 @@ function validateReportData(work=[],exams=[]){
   for(const subject of examSubjects){
    const c=Number(exam[subject.key+'_correct']||0),w=Number(exam[subject.key+'_wrong']||0),b=Number(exam[subject.key+'_blank']||0);
    if(![c,w,b].every(Number.isInteger)||c<0||w<0||b<0||c+w+b>subject.limit)return (exam.exam_name||exam.name||'Bir deneme')+' kaydında ders soru dağılımı sınırı aşılmış veya sayı alanı hatalı.';
-   const subjectNet=c-w/3,storedSubject=Number(exam[subject.key+'_net']??subjectNet);
-   if(!Number.isFinite(storedSubject)||Math.abs(storedSubject-subjectNet)>0.011)return (exam.exam_name||exam.name||'Bir deneme')+' kaydında ders neti doğru ve yanlış sayılarıyla uyuşmuyor.';
-   expected+=subjectNet;
+   // Ders netini kayıtlı net alanına güvenmeden doğru/yanlış sayısından hesapla.
+   expected+=c-w/3;
   }
   // Imported exam totals can differ from the sum of lesson results. Keep lesson-level validation,
   // but calculate the report total from the validated lesson results instead of rejecting the report.
